@@ -21,7 +21,6 @@ export default async function PedidosPage() {
     }),
     prisma.globalSettings.findUnique({
       where: { tenantId },
-      select: { notificationAudioInterval: true, autoPrintOnAccept: true },
     }),
     prisma.product.findMany({
       where: { tenantId, isRawMaterial: false },
@@ -66,7 +65,7 @@ export default async function PedidosPage() {
         <OrdersKanbanClient
           initialOrders={orders as any}
           audioIntervalSeconds={settings?.notificationAudioInterval || 0}
-          autoPrintOnAccept={Boolean(settings?.autoPrintOnAccept)}
+          autoPrintOnAccept={Boolean((settings as any)?.autoPrintOnAccept)}
           catalogProducts={catalogProducts}
         />
       )}
