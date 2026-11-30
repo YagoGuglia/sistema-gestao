@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 import { updateOrder } from "@/app/actions/order-actions";
 import type { OrderData } from "@/components/admin/OrdersKanbanClient";
+import { SearchSelect } from "@/components/ui/SearchSelect";
+import type { SearchSelectOption } from "@/components/ui/SearchSelect";
 
 export interface CatalogProductOption {
   id: string;
@@ -113,6 +115,13 @@ export function EditOrderModal({
   const [selectedNewProductId, setSelectedNewProductId] = useState(
     catalogProducts[0]?.id || ""
   );
+
+  // Opções formatadas para o SearchSelect
+  const catalogOptions: SearchSelectOption[] = catalogProducts.map((p) => ({
+    value: p.id,
+    label: p.name,
+    sublabel: `R$ ${p.price.toFixed(2).replace(".", ",")}`,
+  }));
 
   // Pagamento e Valores
   const initialSubtotal = order.items.reduce(
@@ -445,17 +454,13 @@ export function EditOrderModal({
             {/* Adicionar novo produto do catálogo */}
             {catalogProducts.length > 0 && (
               <div className="flex gap-2">
-                <select
+                <SearchSelect
+                  options={catalogOptions}
                   value={selectedNewProductId}
-                  onChange={(e) => setSelectedNewProductId(e.target.value)}
-                  className="flex-1 p-2.5 border border-gray-200 rounded-xl text-xs font-medium bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  {catalogProducts.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name} — {fmtBrl(p.price)}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setSelectedNewProductId}
+                  placeholder="Buscar produto..."
+                  className="flex-1"
+                />
                 <button
                   type="button"
                   onClick={handleAddProduct}

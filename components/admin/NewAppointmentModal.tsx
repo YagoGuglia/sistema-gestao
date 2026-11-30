@@ -18,6 +18,8 @@ import {
   createAgendaAppointment,
   getAdminAvailableSlots,
 } from "@/app/actions/appointment-actions";
+import { SearchSelect } from "@/components/ui/SearchSelect";
+import type { SearchSelectOption } from "@/components/ui/SearchSelect";
 
 export interface AgendaClientOption {
   id: string;
@@ -92,6 +94,13 @@ export function NewAppointmentModal({
 
   const selectedService = services.find((s) => s.id === serviceId);
   const durationMin = selectedService?.durationMin || 30;
+
+  // Opções formatadas para o SearchSelect
+  const serviceOptions: SearchSelectOption[] = services.map((s) => ({
+    value: s.id,
+    label: s.name,
+    sublabel: `R$ ${s.price.toFixed(2).replace(".", ",")} · ${s.durationMin || 30}min`,
+  }));
 
   useEffect(() => {
     if (!isOpen || !dateStr || dateStr < todayStr) return;
@@ -294,18 +303,13 @@ export function NewAppointmentModal({
                 Nenhum serviço ou produto ativo cadastrado.
               </p>
             ) : (
-              <select
+              <SearchSelect
+                options={serviceOptions}
                 value={serviceId}
-                onChange={(e) => setServiceId(e.target.value)}
-                className="w-full p-2.5 border border-gray-200 rounded-xl text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                required
-              >
-                {services.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name} — {fmtBrl(s.price)} ({s.durationMin || 30} min)
-                  </option>
-                ))}
-              </select>
+                onChange={setServiceId}
+                placeholder="Buscar serviço / produto..."
+                emptyMessage="Nenhum serviço encontrado."
+              />
             )}
           </div>
 
