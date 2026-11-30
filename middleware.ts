@@ -4,6 +4,13 @@ import { updateSession } from '@/lib/supabase/middleware'
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
+  // Se receber ?code=... em qualquer rota pública que não seja /auth/callback (ex: fallback redirect do Supabase para a raiz)
+  if (request.nextUrl.searchParams.has('code') && !pathname.startsWith('/auth/callback')) {
+    const callbackUrl = request.nextUrl.clone()
+    callbackUrl.pathname = '/auth/callback'
+    return NextResponse.redirect(callbackUrl)
+  }
+
   // Rotas públicas (vitrine, checkout do cliente, recibo, login, landing page) não chamam Supabase
   const isProtected = 
     pathname.startsWith('/admin') || 

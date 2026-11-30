@@ -4,11 +4,29 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { isSuperAdmin } from '@/lib/auth'
 
+function getEffectiveOrigin(request: Request, fallbackOrigin: string): string {
+  const forwardedHost = request.headers.get('x-forwarded-host')
+  const host = request.headers.get('host')
+  const proto = request.headers.get('x-forwarded-proto') || 'https'
+
+  if (process.env.NODE_ENV === 'development') {
+    return fallbackOrigin
+  }
+  if (forwardedHost) {
+    return `${proto}://${forwardedHost}`
+  }
+  if (host && !host.includes('localhost')) {
+    return `${proto}://${host}`
+  }
+  return fallbackOrigin || process.env.NEXT_PUBLIC_SITE_URL || 'https://sistema-gestao-pqemp.vercel.app'
+}
+
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
   const plano = searchParams.get('plano') || ''
   const nextParam = searchParams.get('next')
+  const appOrigin = getEffectiveOrigin(request, origin)
 
   if (code) {
     const cookieStore = await cookies()
@@ -46,14 +64,7 @@ export async function GET(request: Request) {
       const isRecoveryFlow = nextParam === '/auth/redefinir-senha'
 
       if (isRecoveryFlow) {
-        // Redireciona para a página de criação de nova senha, sem verificar onboarding/admin
-        const forwardedHost = request.headers.get('x-forwarded-host')
-        const isLocalhost = process.env.NODE_ENV === 'development'
-        const targetUrl = '/auth/redefinir-senha'
-        
-        if (isLocalhost) return NextResponse.redirect(`${origin}${targetUrl}`)
-        if (forwardedHost) return NextResponse.redirect(`https://${forwardedHost}${targetUrl}`)
-        return NextResponse.redirect(`${origin}${targetUrl}`)
+        return NextResponse.redirect(`${appOrigin}/auth/redefinir-senha`)
       }
 
       let next = '/admin'
@@ -99,14 +110,9 @@ export async function GET(request: Request) {
         next = '/meus-pedidos'
       }
 
-      const forwardedHost = request.headers.get('x-forwarded-host')
-      const isLocalhost = process.env.NODE_ENV === 'development'
-
-      if (isLocalhost) return NextResponse.redirect(`${origin}${next}`)
-      if (forwardedHost) return NextResponse.redirect(`https://${forwardedHost}${next}`)
-      return NextResponse.redirect(`${origin}${next}`)
+      return NextResponse.redirect(`${appOrigin}${next}`)
     }
   }
 
-  return NextResponse.redirect(`${origin}/login?error=auth-failed`)
+  return NextResponse.redirect(`${appOrigin}/login?error=auth-failed`)
 }

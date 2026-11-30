@@ -32,7 +32,7 @@ import {
   Check,
 } from "lucide-react";
 
-const APP_URL = "sistema-gestao-pink.vercel.app";
+const APP_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/^https?:\/\//, "") || "sistema-gestao-pqemp.vercel.app";
 const APP_FULL_URL = `https://${APP_URL}`;
 
 // ── Nichos com Demonstrações Reais do Sistema ──────────────────
