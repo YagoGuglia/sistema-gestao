@@ -34,6 +34,7 @@ interface OrderActionsProps {
   userPhone: string;
   totalAmount: number;
   onStatusUpdated?: (newStatus: string) => void;
+  onEditClick?: () => void;
 }
 
 export function OrderActions({
@@ -43,6 +44,7 @@ export function OrderActions({
   userPhone,
   totalAmount,
   onStatusUpdated,
+  onEditClick,
 }: OrderActionsProps) {
   const [isPending, startTransition] = useTransition();
   const [showDropdown, setShowDropdown] = useState(false);
@@ -195,14 +197,18 @@ Qualquer dúvida, fale conosco por aqui mesmo. 😊`;
           </svg>
         </Link>
 
-        {/* Edit Button */}
-        <Link
-          href={`/admin/pedidos/${orderId}/editar`}
+        {/* Edit Button (Modal) */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onEditClick?.();
+          }}
           className="flex items-center justify-center p-1.5 w-8 h-8 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition"
           title="Editar Pedido"
         >
           <Pencil size={14} />
-        </Link>
+        </button>
 
         {/* Status Dropdown via Portal */}
         {!isCancelled && (

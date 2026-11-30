@@ -7,7 +7,7 @@ import { OrdersKanbanClient } from "@/components/admin/OrdersKanbanClient";
 export default async function PedidosPage() {
   const tenantId = await requireTenant();
 
-  const [orders, settings] = await Promise.all([
+  const [orders, settings, catalogProducts] = await Promise.all([
     prisma.order.findMany({
       where: { tenantId },
       orderBy: { createdAt: "desc" },
@@ -22,6 +22,11 @@ export default async function PedidosPage() {
     prisma.globalSettings.findUnique({
       where: { tenantId },
       select: { notificationAudioInterval: true, autoPrintOnAccept: true },
+    }),
+    prisma.product.findMany({
+      where: { tenantId, isRawMaterial: false },
+      select: { id: true, name: true, price: true, isService: true },
+      orderBy: { name: "asc" },
     }),
   ]);
 
@@ -62,6 +67,7 @@ export default async function PedidosPage() {
           initialOrders={orders as any}
           audioIntervalSeconds={settings?.notificationAudioInterval || 0}
           autoPrintOnAccept={Boolean(settings?.autoPrintOnAccept)}
+          catalogProducts={catalogProducts}
         />
       )}
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   PackageSearch,
   MapPin,
@@ -25,10 +26,15 @@ import {
   type OrderModalAddress,
   type OrderModalData,
 } from "@/components/admin/OrderDetailModal";
+import {
+  EditOrderModal,
+  type CatalogProductOption,
+} from "@/components/admin/EditOrderModal";
 import { acceptOrder, rejectOrder, updateOrderStatus } from "@/app/actions/order-actions";
 
 export interface OrderItemData {
   id: string;
+  productId?: string;
   quantity: number;
   price: number;
   observation?: string | null;
@@ -74,6 +80,7 @@ interface OrdersKanbanClientProps {
   initialOrders: OrderData[];
   audioIntervalSeconds: number;
   autoPrintOnAccept?: boolean;
+  catalogProducts?: CatalogProductOption[];
 }
 
 type TabKey = "ALL" | "DELIVERY" | "RETIRADA" | "SCHEDULED";
@@ -84,13 +91,24 @@ export function OrdersKanbanClient({
   initialOrders,
   audioIntervalSeconds = 0,
   autoPrintOnAccept = false,
+  catalogProducts = [],
 }: OrdersKanbanClientProps) {
+  const router = useRouter();
   const [audioEnabled, setAudioEnabled] = useState(true);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [orders, setOrders] = useState<OrderData[]>(initialOrders);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const [editingOrderId, setEditingOrderId] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabKey>("ALL");
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage((prev) => (prev === msg ? null : prev));
+    }, 3500);
+  };
 
   useEffect(() => {
     setOrders(initialOrders);
@@ -225,6 +243,7 @@ export function OrdersKanbanClient({
       : scheduledOrders;
 
   const selectedOrder = orders.find((o) => o.id === selectedOrderId) ?? null;
+  const editingOrder = orders.find((o) => o.id === editingOrderId) ?? null;
 
   return (
     <div className="space-y-4">
@@ -589,6 +608,7 @@ export function OrdersKanbanClient({
                     onStatusUpdated={(newStatus) =>
                       handleLocalStatusUpdate(order.id, newStatus)
                     }
+                    onEditClick={() => setEditingOrderId(order.id)}
                   />
                 </div>
               </div>
@@ -607,6 +627,27 @@ export function OrdersKanbanClient({
             handleLocalStatusUpdate(selectedOrder.id, newStatus);
           }}
         />
+      )}
+
+      {/* Modal de Edição */}
+      {editingOrder && (
+        <EditOrderModal
+          order={editingOrder}
+          catalogProducts={catalogProducts}
+          onClose={() => setEditingOrderId(null)}
+          onSuccess={() => {
+            router.refresh();
+            showToast("Pedido atualizado com sucesso!");
+          }}
+        />
+      )}
+
+      {/* Toast de Confirmação */}
+      {toastMessage && (
+        <div className="fixed bottom-5 right-5 z-[120] bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 text-xs font-black animate-in fade-in slide-in-from-bottom-4">
+          <CheckCircle2 size={16} />
+          <span>{toastMessage}</span>
+        </div>
       )}
     </div>
   );

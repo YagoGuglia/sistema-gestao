@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { requireTenant } from "@/lib/supabase/server";
 import { executeGatewayRefund, GatewayProvider } from "@/lib/gateways/refund";
+import { z } from "zod";
 
 interface OrderItemInput {
   productId: string;
@@ -407,5 +408,157 @@ export async function cancelOrder(orderId: string, justification: string) {
   } catch (error: any) {
     console.error("Erro ao cancelar pedido:", error);
     return { error: error.message || "Falha ao cancelar pedido." };
+  }
+}
+
+const UpdateOrderSchema = z.object({
+  orderId: z.string().min(1),
+  customerName: z.string().trim().min(1, "Nome do cliente é obrigatório."),
+  customerPhone: z.string().trim().min(8, "WhatsApp do cliente é obrigatório."),
+  orderType: z.enum(["RETIRADA", "DELIVERY"]),
+  scheduledAt: z.string().nullable().optional(),
+  deliveryFee: z.number().min(0).default(0),
+  discount: z.number().min(0).default(0),
+  paymentMethod: z.enum(["PIX", "MONEY", "CARD_DEBIT", "CARD_CREDIT"]),
+  paymentTiming: z.enum(["NOW_PIX", "ON_SITE"]),
+  changeAmount: z.number().min(0).nullable().optional(),
+  observation: z.string().max(1000).nullable().optional(),
+  deliveryStreet: z.string().nullable().optional(),
+  deliveryNumber: z.string().nullable().optional(),
+  deliveryComplement: z.string().nullable().optional(),
+  deliveryNeighborhood: z.string().nullable().optional(),
+  deliveryCity: z.string().nullable().optional(),
+  deliveryState: z.string().nullable().optional(),
+  deliveryZipCode: z.string().nullable().optional(),
+  items: z
+    .array(
+      z.object({
+        productId: z.string().min(1),
+        quantity: z.number().int().min(1),
+        price: z.number().min(0),
+        observation: z.string().nullable().optional(),
+      })
+    )
+    .min(1, "O pedido deve ter pelo menos 1 item."),
+});
+
+export async function updateOrder(rawInput: z.infer<typeof UpdateOrderSchema>) {
+  try {
+    const tenantId = await requireTenant();
+    const parsed = UpdateOrderSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      return { error: parsed.error.issues[0]?.message || "Dados inválidos para atualizar o pedido." };
+    }
+
+    const data = parsed.data;
+
+    const existingOrder = await prisma.order.findFirst({
+      where: { id: data.orderId, tenantId },
+      include: { items: true, appointment: true },
+    });
+
+    if (!existingOrder) {
+      return { error: "Pedido não encontrado ou sem permissão." };
+    }
+
+    const subtotal = data.items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+    const totalAmount = Math.max(0, subtotal + data.deliveryFee - data.discount);
+    const parsedScheduledAt = data.scheduledAt ? new Date(data.scheduledAt) : null;
+
+    if (parsedScheduledAt && Number.isNaN(parsedScheduledAt.getTime())) {
+      return { error: "Data/horário de agendamento inválido." };
+    }
+
+    await prisma.$transaction(async (tx) => {
+      // 1. Atualiza dados do cliente vinculados ao tenant
+      const cleanPhone = data.customerPhone.replace(/\D/g, "") || data.customerPhone;
+      await tx.user.updateMany({
+        where: { id: existingOrder.userId, tenantId },
+        data: {
+          name: data.customerName,
+          phone: cleanPhone,
+        },
+      });
+
+      // 2. Calcula delta de estoque por produto
+      const stockDelta = new Map<string, number>();
+      for (const oldItem of existingOrder.items) {
+        stockDelta.set(oldItem.productId, (stockDelta.get(oldItem.productId) || 0) + oldItem.quantity);
+      }
+      for (const newItem of data.items) {
+        stockDelta.set(newItem.productId, (stockDelta.get(newItem.productId) || 0) - newItem.quantity);
+      }
+
+      for (const [productId, delta] of stockDelta.entries()) {
+        if (delta !== 0) {
+          await tx.product.updateMany({
+            where: { id: productId, tenantId },
+            data: { stock: { increment: delta } },
+          });
+        }
+      }
+
+      // 3. Busca costPrice atual dos produtos
+      const products = await tx.product.findMany({
+        where: { tenantId, id: { in: data.items.map((i) => i.productId) } },
+        select: { id: true, costPrice: true },
+      });
+      const costMap = new Map(products.map((p) => [p.id, p.costPrice]));
+
+      // 4. Recria itens do pedido
+      await tx.orderItem.deleteMany({
+        where: { orderId: existingOrder.id },
+      });
+
+      await tx.order.update({
+        where: { id: existingOrder.id },
+        data: {
+          orderType: data.orderType,
+          scheduledAt: parsedScheduledAt,
+          deliveryFee: data.deliveryFee,
+          totalAmount,
+          paymentMethod: data.paymentMethod as any,
+          paymentTiming: data.paymentTiming as any,
+          changeAmount: data.paymentMethod === "MONEY" ? data.changeAmount ?? null : null,
+          observation: data.observation?.trim() || null,
+          deliveryStreet: data.orderType === "DELIVERY" ? data.deliveryStreet?.trim() || null : null,
+          deliveryNumber: data.orderType === "DELIVERY" ? data.deliveryNumber?.trim() || null : null,
+          deliveryComplement: data.orderType === "DELIVERY" ? data.deliveryComplement?.trim() || null : null,
+          deliveryNeighborhood: data.orderType === "DELIVERY" ? data.deliveryNeighborhood?.trim() || null : null,
+          deliveryCity: data.orderType === "DELIVERY" ? data.deliveryCity?.trim() || null : null,
+          deliveryState: data.orderType === "DELIVERY" ? data.deliveryState?.trim() || null : null,
+          deliveryZipCode: data.orderType === "DELIVERY" ? data.deliveryZipCode?.trim() || null : null,
+          items: {
+            create: data.items.map((item) => ({
+              productId: item.productId,
+              quantity: item.quantity,
+              price: item.price,
+              costPrice: costMap.get(item.productId) || 0,
+              observation: item.observation?.trim() || null,
+            })),
+          },
+        },
+      });
+
+      // 5. Sincroniza agendamento vinculado se houver
+      if (parsedScheduledAt) {
+        const endTime = new Date(parsedScheduledAt.getTime() + 30 * 60_000);
+        if (existingOrder.appointment) {
+          await tx.appointment.update({
+            where: { id: existingOrder.appointment.id },
+            data: { startTime: parsedScheduledAt, endTime },
+          });
+        }
+      }
+    });
+
+    revalidatePath("/admin/pedidos");
+    revalidatePath("/admin/agenda");
+    revalidatePath("/admin/produtos");
+    revalidatePath("/admin/financeiro");
+    return { success: true };
+  } catch (error: any) {
+    console.error("Erro ao atualizar pedido:", error);
+    return { error: error?.message || "Falha ao atualizar pedido." };
   }
 }
