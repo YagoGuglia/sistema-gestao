@@ -13,6 +13,7 @@ import { MessageCircle, Search, X, CheckCircle2 } from "lucide-react";
 import { useCart } from "./CartContext";
 import { useParams } from "next/navigation";
 import { createWhatsAppLink } from "@/lib/whatsapp";
+import { resolveBrandColor } from "@/lib/utils";
 
 interface Review {
   id: string;
@@ -39,7 +40,7 @@ export function StorefrontClient({
   const { addToCart, openCart } = useCart();
   const params = useParams();
   const slug = propSlug || String(params?.slug || "");
-  const primaryColor = settings?.primaryColor || "#7C3AED";
+  const primaryColor = resolveBrandColor(settings?.primaryColor);
 
   const [selectedProduct, setSelectedProduct] = useState<StoreProductItem | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -191,6 +192,7 @@ export function StorefrontClient({
                   description={product.description}
                   price={product.price}
                   imageUrl={product.image}
+                  brandColor={primaryColor}
                   onAdd={() => handleQuickAdd(product)}
                   onCardClick={() => setSelectedProduct(product)}
                 />
@@ -227,6 +229,7 @@ export function StorefrontClient({
                   price={product.price}
                   imageUrl={product.image}
                   isService={true}
+                  brandColor={primaryColor}
                   onAdd={() => handleQuickAdd(product)}
                   onCardClick={() => setSelectedProduct(product)}
                 />

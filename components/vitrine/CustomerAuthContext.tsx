@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import {
-  customerLoginOrRegister,
   syncGoogleCustomerSession,
   CustomerData,
 } from "@/app/actions/customer-auth-actions";
@@ -12,13 +11,6 @@ interface CustomerAuthContextType {
   customer: CustomerData | null;
   isLoggedIn: boolean;
   isLoading: boolean;
-  login: (data: {
-    phone: string;
-    name?: string;
-    address?: string;
-    neighborhood?: string;
-    city?: string;
-  }) => Promise<{ success?: boolean; needName?: boolean; error?: string; message?: string }>;
   loginWithGoogle: () => Promise<void>;
   refreshSession: () => Promise<void>;
   logout: () => Promise<void>;
@@ -46,32 +38,40 @@ export function CustomerAuthProvider({
   const [isOrdersModalOpen, setIsOrdersModalOpen] = useState(false);
   const [pendingCallback, setPendingCallback] = useState<(() => void) | null>(null);
 
-  const storageKey = `vitrinia_customer_${slug}`;
-
   const refreshSession = useCallback(async () => {
     try {
-      const { customer: googleCustomer } = await syncGoogleCustomerSession();
-      if (googleCustomer) {
-        setCustomer(googleCustomer);
-        localStorage.setItem(storageKey, JSON.stringify(googleCustomer));
-        return;
-      }
+      // Remove qualquer cache legado de sessão em localStorage
+      try {
+        localStorage.removeItem(`vitrinia_customer_${slug}`);
+      } catch {}
 
-      const stored = localStorage.getItem(storageKey);
-      if (stored) {
-        setCustomer(JSON.parse(stored));
-      } else {
-        setCustomer(null);
-      }
+      const { customer: authCustomer } = await syncGoogleCustomerSession();
+      setCustomer(authCustomer ?? null);
     } catch (e) {
-      console.error("Erro ao sincronizar sessão do cliente:", e);
+      console.error("Erro ao validar sessão do cliente:", e);
+      setCustomer(null);
     } finally {
       setIsLoading(false);
     }
-  }, [storageKey]);
+  }, [slug]);
 
   useEffect(() => {
     refreshSession();
+
+    const supabase = createClient();
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        setCustomer(null);
+      } else if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+        refreshSession();
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
   }, [refreshSession]);
 
   const loginWithGoogle = async () => {
@@ -87,60 +87,10 @@ export function CustomerAuthProvider({
     });
   };
 
-  const login = async (data: {
-    phone: string;
-    name?: string;
-    address?: string;
-    neighborhood?: string;
-    city?: string;
-  }) => {
-    setIsLoading(true);
-    try {
-      const res = await customerLoginOrRegister({
-        slug,
-        phone: data.phone,
-        name: data.name,
-        address: data.address,
-        neighborhood: data.neighborhood,
-        city: data.city,
-      });
-
-      if (res.error) {
-        setIsLoading(false);
-        return { error: res.error };
-      }
-
-      if (res.needName) {
-        setIsLoading(false);
-        return { needName: true, message: res.message };
-      }
-
-      if (res.customer) {
-        setCustomer(res.customer);
-        localStorage.setItem(storageKey, JSON.stringify(res.customer));
-        setIsLoading(false);
-        setIsLoginModalOpen(false);
-
-        if (pendingCallback) {
-          pendingCallback();
-          setPendingCallback(null);
-        }
-
-        return { success: true };
-      }
-
-      setIsLoading(false);
-      return { error: "Não foi possível concluir o login." };
-    } catch (err: any) {
-      setIsLoading(false);
-      return { error: err.message || "Erro inesperado." };
-    }
-  };
-
   const logout = async () => {
     setCustomer(null);
     try {
-      localStorage.removeItem(storageKey);
+      localStorage.removeItem(`vitrinia_customer_${slug}`);
       const supabase = createClient();
       await supabase.auth.signOut();
     } catch (e) {
@@ -160,8 +110,21 @@ export function CustomerAuthProvider({
     setPendingCallback(null);
   };
 
-  const openOrdersModal = () => setIsOrdersModalOpen(true);
+  const openOrdersModal = () => {
+    if (!customer) {
+      openLoginModal(() => setIsOrdersModalOpen(true));
+      return;
+    }
+    setIsOrdersModalOpen(true);
+  };
   const closeOrdersModal = () => setIsOrdersModalOpen(false);
+
+  useEffect(() => {
+    if (customer && pendingCallback) {
+      pendingCallback();
+      setPendingCallback(null);
+    }
+  }, [customer, pendingCallback]);
 
   return (
     <CustomerAuthContext.Provider
@@ -169,7 +132,6 @@ export function CustomerAuthProvider({
         customer,
         isLoggedIn: !!customer,
         isLoading,
-        login,
         loginWithGoogle,
         refreshSession,
         logout,

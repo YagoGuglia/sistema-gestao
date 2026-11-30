@@ -5,24 +5,14 @@ import { useCustomerAuth } from "./CustomerAuthContext";
 import {
   X,
   Lock,
-  Phone,
-  User,
-  CheckCircle2,
   AlertCircle,
-  ArrowRight,
   Loader2,
   ShoppingBag,
 } from "lucide-react";
-import { formatPhoneDisplay } from "@/lib/whatsapp";
 
 export function CustomerLoginModal() {
-  const { isLoginModalOpen, closeLoginModal, login, loginWithGoogle } = useCustomerAuth();
+  const { isLoginModalOpen, closeLoginModal, loginWithGoogle } = useCustomerAuth();
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [showPhoneForm, setShowPhoneForm] = useState(false);
-  const [phone, setPhone] = useState("");
-  const [name, setName] = useState("");
-  const [needsName, setNeedsName] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
   if (!isLoginModalOpen) return null;
@@ -35,40 +25,6 @@ export function CustomerLoginModal() {
     } catch {
       setErrorMsg("Não foi possível iniciar o login com Google.");
       setGoogleLoading(false);
-    }
-  };
-
-  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value.replace(/\D/g, "");
-    if (raw.length <= 11) {
-      setPhone(formatPhoneDisplay(raw));
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMsg("");
-    setLoading(true);
-
-    const cleanDigits = phone.replace(/\D/g, "");
-    if (cleanDigits.length < 10) {
-      setErrorMsg("Digite um número de WhatsApp válido com DDD.");
-      setLoading(false);
-      return;
-    }
-
-    const res = await login({
-      phone: cleanDigits,
-      name: needsName ? name : undefined,
-    });
-
-    setLoading(false);
-
-    if (res.error) {
-      setErrorMsg(res.error);
-    } else if (res.needName) {
-      setNeedsName(true);
-      setErrorMsg("");
     }
   };
 
@@ -94,7 +50,7 @@ export function CustomerLoginModal() {
             <ShoppingBag className="w-7 h-7" />
           </div>
           <h3 className="text-xl font-black text-gray-900">
-            Entre para continuar
+            Entre com sua conta Google
           </h3>
           <p className="text-xs text-gray-500 mt-1 max-w-xs mx-auto">
             Sua sacola continuará salva. Faça login rápido para finalizar seu pedido ou acompanhar seus agendamentos.
@@ -108,11 +64,10 @@ export function CustomerLoginModal() {
           </div>
         )}
 
-        {/* Botão Principal: Continuar com Google */}
         <button
           type="button"
           onClick={handleGoogleLogin}
-          disabled={googleLoading || loading}
+          disabled={googleLoading}
           className="w-full flex items-center justify-center gap-3 bg-white hover:bg-gray-50 text-gray-800 font-bold py-3.5 px-4 rounded-2xl border-2 border-gray-200 hover:border-gray-300 shadow-sm transition active:scale-[0.98] disabled:opacity-60 text-sm"
         >
           {googleLoading ? (
@@ -140,79 +95,10 @@ export function CustomerLoginModal() {
           <span>{googleLoading ? "Redirecionando..." : "Continuar com Google"}</span>
         </button>
 
-        <div className="my-4 flex items-center gap-3">
-          <div className="h-px flex-1 bg-gray-100" />
-          <button
-            type="button"
-            onClick={() => setShowPhoneForm((v) => !v)}
-            className="text-[11px] font-bold text-gray-400 hover:text-gray-600 transition"
-          >
-            {showPhoneForm ? "Ocultar acesso por WhatsApp" : "Ou entrar com WhatsApp"}
-          </button>
-          <div className="h-px flex-1 bg-gray-100" />
-        </div>
-
-        {showPhoneForm && (
-          <form onSubmit={handleSubmit} className="space-y-3 animate-in fade-in duration-200">
-            <div>
-              <div className="relative">
-                <Phone className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="tel"
-                  required
-                  placeholder="(11) 99999-9999"
-                  value={phone}
-                  onChange={handlePhoneChange}
-                  disabled={needsName || loading}
-                  className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-900 focus:bg-white focus:border-emerald-600 outline-none transition disabled:opacity-60"
-                />
-              </div>
-            </div>
-
-            {needsName && (
-              <div>
-                <div className="relative">
-                  <User className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    required
-                    autoFocus
-                    placeholder="Seu nome completo"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    disabled={loading}
-                    className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-900 focus:bg-white focus:border-emerald-600 outline-none transition"
-                  />
-                </div>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl transition disabled:opacity-50 text-xs"
-            >
-              {loading ? (
-                <span>Conectando...</span>
-              ) : needsName ? (
-                <>
-                  <span>Concluir e Entrar</span>
-                  <CheckCircle2 className="w-4 h-4" />
-                </>
-              ) : (
-                <>
-                  <span>Continuar com WhatsApp</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-          </form>
-        )}
-
-        <div className="mt-4 pt-3 border-t border-gray-100 text-center">
+        <div className="mt-5 pt-4 border-t border-gray-100 text-center">
           <p className="text-[11px] text-gray-400 flex items-center justify-center gap-1">
             <Lock className="w-3 h-3" />
-            Login seguro. Seus dados ficam protegidos.
+            Login seguro via Google. Seus dados ficam protegidos.
           </p>
         </div>
       </div>

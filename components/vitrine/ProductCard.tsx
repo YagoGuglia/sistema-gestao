@@ -10,6 +10,7 @@ interface ProductCardProps {
   price: number;
   imageUrl?: string | null;
   isService?: boolean;
+  brandColor?: string;
   onAdd?: () => void;
   onCardClick?: () => void;
 }
@@ -21,9 +22,11 @@ export function ProductCard({
   price,
   imageUrl,
   isService,
+  brandColor = "#6D28D9",
   onAdd,
   onCardClick,
 }: ProductCardProps) {
+  const color = brandColor || "#6D28D9";
   const { items, updateQuantity, removeFromCart } = useCart();
 
   // Calculate total quantity of this specific product in the cart (across any observations)
@@ -119,7 +122,7 @@ export function ProductCard({
       <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-50 h-10">
         <span
           className="font-extrabold text-sm sm:text-base"
-          style={{ color: "var(--brand-color)" }}
+          style={{ color }}
         >
           {new Intl.NumberFormat("pt-BR", {
             style: "currency",
@@ -135,53 +138,62 @@ export function ProductCard({
               if (onCardClick) onCardClick();
               else if (onAdd) onAdd();
             }}
-            className="w-8 h-8 rounded-lg transition-colors flex items-center justify-center shadow-sm hover:brightness-110"
-            style={{ backgroundColor: "var(--brand-color)", color: "white" }}
+            className="w-8 h-8 rounded-lg transition-colors flex items-center justify-center shadow-sm hover:brightness-110 relative"
+            style={{ backgroundColor: color, color: "#FFFFFF" }}
             aria-label="Agendar serviço"
             title="Agendar horário"
           >
-            <CalendarPlus className="w-4 h-4" />
+            <CalendarPlus
+              className="w-4 h-4 text-white opacity-100 relative z-10"
+              strokeWidth={2.5}
+            />
           </button>
         ) : totalQuantity === 0 ? (
           <button
             type="button"
             onClick={handleIncrease}
-            className="w-8 h-8 rounded-lg transition-colors flex items-center justify-center shadow-sm text-white hover:brightness-110 active:scale-95"
-            style={{ backgroundColor: "var(--brand-color)" }}
+            className="w-8 h-8 rounded-lg transition-colors flex items-center justify-center shadow-sm text-white hover:brightness-110 active:scale-95 relative"
+            style={{ backgroundColor: color, color: "#FFFFFF" }}
             aria-label={`Adicionar ${name} à sacola`}
             title="Adicionar à sacola"
           >
-            <Plus className="w-4 h-4" />
+            <Plus
+              className="w-4 h-4 text-white opacity-100 relative z-10"
+              strokeWidth={2.5}
+            />
           </button>
         ) : (
           <div
             className="flex items-center rounded-lg overflow-hidden h-8"
-            style={{ border: "1px solid var(--brand-color)" }}
+            style={{ border: `1px solid ${color}` }}
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={handleDecrease}
               className="w-7 h-full flex items-center justify-center transition-colors hover:bg-gray-50"
-              style={{ color: "var(--brand-color)" }}
+              style={{ color }}
               aria-label="Diminuir quantidade"
             >
-              <Minus className="w-3.5 h-3.5" />
+              <Minus className="w-3.5 h-3.5" strokeWidth={2.5} />
             </button>
             <span
               className="w-6 text-center text-xs font-bold"
-              style={{ color: "var(--brand-color)" }}
+              style={{ color }}
             >
               {totalQuantity}
             </span>
             <button
               type="button"
               onClick={handleIncrease}
-              className="w-7 h-full flex items-center justify-center transition-colors text-white hover:brightness-110"
-              style={{ backgroundColor: "var(--brand-color)" }}
+              className="w-7 h-full flex items-center justify-center transition-colors text-white hover:brightness-110 relative"
+              style={{ backgroundColor: color, color: "#FFFFFF" }}
               aria-label="Aumentar quantidade"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus
+                className="w-3.5 h-3.5 text-white opacity-100 relative z-10"
+                strokeWidth={2.5}
+              />
             </button>
           </div>
         )}

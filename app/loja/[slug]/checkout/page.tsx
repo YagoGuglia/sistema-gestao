@@ -5,7 +5,7 @@ import { useCart } from "@/components/vitrine/CartContext";
 import { useCustomerAuth } from "@/components/vitrine/CustomerAuthContext";
 import { processCheckout } from "@/app/actions/checkout-actions";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Trash2, Lock, User, Phone, CheckCircle2, AlertCircle, LogOut } from "lucide-react";
+import { ArrowLeft, Trash2, User, CheckCircle2, AlertCircle, LogOut } from "lucide-react";
 import Link from "next/link";
 import { BookingCalendarPicker } from "@/components/vitrine/BookingCalendarPicker";
 import { formatPhoneDisplay } from "@/lib/whatsapp";
@@ -13,7 +13,7 @@ import { formatPhoneDisplay } from "@/lib/whatsapp";
 export default function CheckoutPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const { items, cartTotal, removeFromCart, clearCart, updateQuantity, updateObservation } = useCart();
-  const { customer, isLoggedIn, login, logout, openLoginModal } = useCustomerAuth();
+  const { customer, isLoggedIn, loginWithGoogle, logout, openLoginModal } = useCustomerAuth();
   const router = useRouter();
 
   const [orderType, setOrderType] = useState<"RETIRADA" | "DELIVERY">("RETIRADA");
@@ -79,40 +79,13 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
     setIsLoading(true);
     setError("");
 
-    // LOGIN OBRIGATÓRIO: Se o cliente ainda não estiver logado, faz o login/registro agora
+    // LOGIN OBRIGATÓRIO: Se o cliente ainda não estiver logado via Google, abre modal de login
     let activeCustomer = customer;
     if (!isLoggedIn || !activeCustomer) {
-      const cleanDigits = formData.phone.replace(/\D/g, "");
-      if (cleanDigits.length < 10) {
-        setError("Login obrigatório: Digite um número de WhatsApp válido com DDD.");
-        setIsLoading(false);
-        return;
-      }
-      if (!formData.name || formData.name.trim().length < 2) {
-        setError("Login obrigatório: Por favor, informe seu nome completo.");
-        setIsLoading(false);
-        return;
-      }
-
-      const loginRes = await login({
-        phone: cleanDigits,
-        name: formData.name.trim(),
-        address: formData.address,
-        neighborhood: formData.neighborhood,
-        city: formData.city,
-      });
-
-      if (loginRes.error) {
-        setError(loginRes.error);
-        setIsLoading(false);
-        return;
-      }
-
-      if (loginRes.needName) {
-        setError("Por favor, preencha seu nome para concluir o cadastro.");
-        setIsLoading(false);
-        return;
-      }
+      setError("Para finalizar o pedido, faça login com sua conta Google.");
+      setIsLoading(false);
+      openLoginModal();
+      return;
     }
 
     const cleanPhone = formData.phone.replace(/\D/g, "");
@@ -217,56 +190,35 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
                     <p className="text-emerald-900 font-bold">
                       Conectado como <span>{customer?.name}</span>
                     </p>
-                    <p className="text-emerald-700 font-medium">
-                      WhatsApp: {formatPhoneDisplay(customer?.phone || "")}
+                    <p className="text-emerald-700 font-medium text-xs">
+                      {customer?.email || customer?.phone}
                     </p>
                   </div>
                 </div>
               ) : (
-                <div className="p-3 bg-amber-50 border border-amber-200 rounded-2xl text-xs font-medium text-amber-800 flex items-start gap-2">
-                  <AlertCircle className="w-5 h-5 shrink-0 text-amber-600" />
-                  <span>
-                    Informe seu WhatsApp e Nome abaixo. Criaremos seu acesso para você acompanhar o pedido!
-                  </span>
+                <div className="space-y-3">
+                  <div className="p-3 bg-amber-50 border border-amber-200 rounded-2xl text-xs font-medium text-amber-800 flex items-start gap-2">
+                    <AlertCircle className="w-5 h-5 shrink-0 text-amber-600" />
+                    <span>
+                      Para finalizar seu pedido, você precisa estar logado com sua conta Google.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={loginWithGoogle}
+                    className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-white border-2 border-gray-200 rounded-xl font-bold text-gray-700 hover:border-gray-300 hover:bg-gray-50 transition-all shadow-sm"
+                  >
+                    <svg className="w-5 h-5" viewBox="0 0 24 24">
+                      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                    </svg>
+                    Continuar com Google
+                  </button>
                 </div>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">
-                    WhatsApp / Celular *
-                  </label>
-                  <div className="relative">
-                    <Phone className="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      required
-                      type="tel"
-                      placeholder="(11) 99999-9999"
-                      value={formData.phone}
-                      onChange={(e) => handlePhoneChange(e.target.value)}
-                      disabled={isLoggedIn}
-                      className="w-full pl-11 pr-3 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-vitrinia-purple bg-gray-50 text-sm font-bold disabled:opacity-75 disabled:bg-gray-100 transition-shadow"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">
-                    Nome Completo *
-                  </label>
-                  <div className="relative">
-                    <User className="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      required
-                      type="text"
-                      placeholder="Ex: João da Silva"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full pl-11 pr-3 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-vitrinia-purple bg-gray-50 text-sm font-bold transition-shadow"
-                    />
-                  </div>
-                </div>
-              </div>
             </section>
 
           </form>

@@ -173,11 +173,14 @@ export function StoreFloatingNav({
             }}
             aria-label="Abrir sacola"
             className="w-14 h-14 -mt-4 rounded-full shadow-md flex items-center justify-center relative text-white hover:brightness-105 active:scale-95 transition"
-            style={{ backgroundColor: primaryColor }}
+            style={{ backgroundColor: primaryColor || "#6D28D9", color: "#FFFFFF" }}
           >
-            <ShoppingBag className="w-6 h-6" />
+            <ShoppingBag
+              className="w-6 h-6 text-white opacity-100 relative z-10"
+              strokeWidth={2.5}
+            />
             {cartCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[20px] h-5 px-1 rounded-full bg-gray-900 text-white text-[10px] font-black flex items-center justify-center border-2 border-white shadow">
+              <span className="absolute -top-0.5 -right-0.5 z-20 min-w-[20px] h-5 px-1 rounded-full bg-gray-900 text-white text-[10px] font-black flex items-center justify-center border-2 border-white shadow">
                 {cartCount}
               </span>
             )}

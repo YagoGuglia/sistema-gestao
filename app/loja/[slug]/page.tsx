@@ -4,6 +4,9 @@ import { StoreHeader } from "@/components/vitrine/StoreHeader";
 import { StoreInfoBar } from "@/components/vitrine/StoreInfoBar";
 import { StorefrontClient } from "@/components/vitrine/StorefrontClient";
 import { Metadata } from "next";
+import { resolveBrandColor } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const resolvedParams = await params;
@@ -65,7 +68,7 @@ export default async function StorefrontPage({ params }: { params: Promise<{ slu
     );
   }
   
-  const primaryColor = tenant.settings?.primaryColor || "#7C3AED";
+  const primaryColor = resolveBrandColor(tenant.settings?.primaryColor);
   const storeName = tenant.settings?.companyName || tenant.name;
 
   return (

@@ -33,9 +33,9 @@ export function CustomerOrdersModal() {
   const [loading, setLoading] = useState(false);
 
   const fetchOrders = async () => {
-    if (!customer?.id && !customer?.phone) return;
+    if (!customer) return;
     setLoading(true);
-    const res = await getCustomerOrders(storeSlug, customer.phone || "", customer.id);
+    const res = await getCustomerOrders(storeSlug);
     setLoading(false);
     if (res && res.orders) {
       setOrders(res.orders as OrderData[]);

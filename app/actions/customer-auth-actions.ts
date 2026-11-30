@@ -196,9 +196,18 @@ export async function customerLoginOrRegister({
   }
 }
 
-// Busca histórico de pedidos do cliente na loja (por userId ou telefone)
-export async function getCustomerOrders(slug: string, phone: string, userId?: string) {
+// Busca histórico de pedidos do cliente autenticado via Supabase Auth na loja
+export async function getCustomerOrders(slug: string) {
   try {
+    const supabase = await createClient();
+    const {
+      data: { user: sessionUser },
+    } = await supabase.auth.getUser();
+
+    if (!sessionUser || !sessionUser.email) {
+      return { error: "Não autenticado.", orders: [] };
+    }
+
     const tenant = await prisma.tenant.findUnique({
       where: { slug },
       include: { settings: true },
@@ -206,22 +215,12 @@ export async function getCustomerOrders(slug: string, phone: string, userId?: st
 
     if (!tenant) return { error: "Loja não encontrada." };
 
-    const cleanPhone = phone ? cleanPhoneDigits(phone) : "";
-    let resolvedUserId = userId;
+    const dbUser = await prisma.user.findUnique({
+      where: { email: sessionUser.email },
+      select: { id: true },
+    });
 
-    if (!resolvedUserId && cleanPhone) {
-      const user = await prisma.user.findUnique({
-        where: {
-          tenantId_phone: {
-            tenantId: tenant.id,
-            phone: cleanPhone,
-          },
-        },
-      });
-      resolvedUserId = user?.id;
-    }
-
-    if (!resolvedUserId) {
+    if (!dbUser) {
       return {
         orders: [],
         storeWhatsApp: tenant.settings?.whatsappNumber || null,
@@ -232,7 +231,7 @@ export async function getCustomerOrders(slug: string, phone: string, userId?: st
     const orders = await prisma.order.findMany({
       where: {
         tenantId: tenant.id,
-        userId: resolvedUserId,
+        userId: dbUser.id,
       },
       include: {
         items: {
