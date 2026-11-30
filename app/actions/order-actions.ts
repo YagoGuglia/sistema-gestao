@@ -143,8 +143,111 @@ export async function createManualOrder(data: {
   }
 }
 
+export async function acceptOrder(orderId: string): Promise<{ success?: boolean; error?: string }> {
+  try {
+    const tenantId = await requireTenant();
+    const order = await prisma.order.findFirst({ where: { id: orderId, tenantId } });
+    if (!order) return { error: "Pedido não encontrado ou sem permissão." };
+    if (order.status !== "PENDING" && (order.status as string) !== "RECEIVED") {
+      return { error: "Pedido não está mais pendente." };
+    }
+    await prisma.order.update({
+      where: { id: orderId },
+      data: { status: "PREPARING" as any },
+    });
+    revalidatePath("/admin/pedidos");
+    return { success: true };
+  } catch (error: any) {
+    console.error("Erro ao aceitar pedido:", error);
+    return { error: error.message || "Falha ao aceitar pedido." };
+  }
+}
+
+export async function rejectOrder(orderId: string): Promise<{ success?: boolean; error?: string; refunded?: boolean }> {
+  try {
+    const tenantId = await requireTenant();
+    const order = await prisma.order.findFirst({
+      where: { id: orderId, tenantId },
+      include: {
+        items: true,
+        tenant: { include: { settings: true } },
+      },
+    });
+    if (!order) return { error: "Pedido não encontrado ou sem permissão." };
+    if (order.status === "CANCELED" || (order.status as string) === "CANCELLED" || order.status === "REFUNDED") {
+      return { error: "Pedido já está cancelado ou estornado." };
+    }
+
+    const settings = order.tenant?.settings;
+    let finalStatus: "CANCELED" | "REFUNDED" = "CANCELED";
+    let refundStatusNote = "";
+
+    // Tentar estorno automático se houver gateway configurado
+    if (order.pixPaymentId && settings?.gatewayProvider && settings?.gatewayAccessToken) {
+      const refundResult = await executeGatewayRefund({
+        provider: settings.gatewayProvider as GatewayProvider,
+        accessToken: settings.gatewayAccessToken,
+        paymentId: order.pixPaymentId,
+        amount: order.totalAmount,
+        reason: "Pedido recusado pelo lojista",
+      });
+      if (refundResult.success) {
+        finalStatus = "REFUNDED";
+        refundStatusNote = `\n[ESTORNO AUTOMÁTICO REALIZADO VIA ${settings.gatewayProvider}] ID: ${refundResult.refundId}`;
+      } else {
+        refundStatusNote = `\n[ALERTA ESTORNO MANUAL NECESSÁRIO]: ${refundResult.message}`;
+      }
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.order.update({
+        where: { id: orderId },
+        data: {
+          status: finalStatus,
+          observation: order.observation
+            ? `${order.observation}\n[RECUSADO PELO LOJISTA]${refundStatusNote}`
+            : `[RECUSADO PELO LOJISTA]${refundStatusNote}`,
+        },
+      });
+      // Restaurar estoque
+      for (const item of order.items) {
+        await tx.product.update({
+          where: { id: item.productId },
+          data: { stock: { increment: item.quantity } },
+        });
+        await tx.stockLog.create({
+          data: {
+            tenantId: order.tenantId,
+            productId: item.productId,
+            quantityChange: Math.abs(item.quantity),
+            type: "MANUAL",
+            justification: `Estorno por recusa do pedido #${orderId.slice(-6).toUpperCase()}`,
+          },
+        });
+      }
+    });
+
+    revalidatePath("/admin/pedidos");
+    revalidatePath("/admin/produtos");
+    revalidatePath("/admin/financeiro");
+    return { success: true, refunded: finalStatus === "REFUNDED" };
+  } catch (error: any) {
+    console.error("Erro ao recusar pedido:", error);
+    return { error: error.message || "Falha ao recusar pedido." };
+  }
+}
+
 export async function updateOrderStatus(orderId: string, status: string) {
   try {
+    const tenantId = await requireTenant();
+    const order = await prisma.order.findFirst({
+      where: { id: orderId, tenantId },
+      select: { id: true },
+    });
+    if (!order) {
+      return { error: "Pedido não encontrado ou sem permissão." };
+    }
+
     const normalizedStatus = status === "RECEIVED" ? "PENDING" : status === "DONE" ? "COMPLETED" : status;
     await prisma.order.update({
       where: { id: orderId },

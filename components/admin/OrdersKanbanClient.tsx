@@ -1,24 +1,33 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { 
-  PackageSearch, 
-  MapPin, 
-  Calendar, 
-  Bell, 
-  BellOff, 
-  Printer, 
-  Sparkles,
+import {
+  PackageSearch,
+  MapPin,
+  Calendar,
+  Bell,
+  BellOff,
+  Printer,
   Volume2,
-  AlertCircle
+  AlertCircle,
+  Check,
+  X,
+  Eye,
 } from "lucide-react";
 import Link from "next/link";
 import { OrderActions } from "@/components/OrderActions";
+import {
+  OrderDetailModal,
+  type OrderModalAddress,
+  type OrderModalData,
+} from "@/components/admin/OrderDetailModal";
+import { acceptOrder, rejectOrder } from "@/app/actions/order-actions";
 
 export interface OrderItemData {
   id: string;
   quantity: number;
   price: number;
+  observation?: string | null;
   product: {
     name: string;
   };
@@ -30,28 +39,53 @@ export interface OrderData {
   status: string;
   orderType: string;
   totalAmount: number;
+  depositAmount?: number;
+  changeAmount?: number | null;
+  deliveryFee?: number;
   observation?: string | null;
   scheduledAt?: string | Date | null;
   paymentMethod: string;
   paymentTiming: string;
+  pixPaymentId?: string | null;
+  customerAddress?: OrderModalAddress | null;
+  deliveryStreet?: string | null;
+  deliveryNumber?: string | null;
+  deliveryComplement?: string | null;
+  deliveryNeighborhood?: string | null;
+  deliveryCity?: string | null;
+  deliveryState?: string | null;
+  deliveryZipCode?: string | null;
   user: {
     name: string;
     phone: string;
+    email?: string | null;
+    address?: string | null;
+    neighborhood?: string | null;
+    city?: string | null;
   };
   items: OrderItemData[];
 }
 
 interface OrdersKanbanClientProps {
   initialOrders: OrderData[];
-  audioIntervalSeconds: number; // 0 = 1x, 10, 30, 60...
+  audioIntervalSeconds: number;
 }
 
-export function OrdersKanbanClient({ initialOrders, audioIntervalSeconds = 0 }: OrdersKanbanClientProps) {
+export function OrdersKanbanClient({
+  initialOrders,
+  audioIntervalSeconds = 0,
+}: OrdersKanbanClientProps) {
   const [audioEnabled, setAudioEnabled] = useState(true);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [orders, setOrders] = useState<OrderData[]>(initialOrders);
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const [processingId, setProcessingId] = useState<string | null>(null);
 
-  // Filtra pedidos pendentes que requerem ação do lojista
-  const pendingOrders = initialOrders.filter(
+  useEffect(() => {
+    setOrders(initialOrders);
+  }, [initialOrders]);
+
+  const pendingOrders = orders.filter(
     (o) => o.status === "PENDING" || o.status === "RECEIVED"
   );
   const hasPending = pendingOrders.length > 0;
@@ -62,9 +96,14 @@ export function OrdersKanbanClient({ initialOrders, audioIntervalSeconds = 0 }: 
     }
   }, []);
 
-  // Loop de áudio sonoro baseado em notificationAudioInterval
   useEffect(() => {
-    if (!hasPending || !audioEnabled) return;
+    if (!hasPending || !audioEnabled) {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      }
+      return;
+    }
 
     const playSound = () => {
       try {
@@ -79,19 +118,47 @@ export function OrdersKanbanClient({ initialOrders, audioIntervalSeconds = 0 }: 
       }
     };
 
-    // Toca imediatamente
     playSound();
-
-    // Se o intervalo for > 0, repete a cada X segundos
     if (audioIntervalSeconds > 0) {
       const interval = setInterval(playSound, audioIntervalSeconds * 1000);
       return () => clearInterval(interval);
     }
   }, [hasPending, audioEnabled, audioIntervalSeconds]);
 
+  const handleLocalStatusUpdate = (orderId: string, newStatus: string) => {
+    setOrders((prev) =>
+      prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
+    );
+  };
+
+  const handleAcceptCard = async (e: React.MouseEvent, orderId: string) => {
+    e.stopPropagation();
+    setProcessingId(orderId);
+    handleLocalStatusUpdate(orderId, "PREPARING");
+    const res = await acceptOrder(orderId);
+    setProcessingId(null);
+    if (res?.error) {
+      alert(res.error);
+    }
+  };
+
+  const handleRejectCard = async (e: React.MouseEvent, orderId: string) => {
+    e.stopPropagation();
+    setProcessingId(orderId);
+    const res = await rejectOrder(orderId);
+    setProcessingId(null);
+    if (res?.error) {
+      alert(res.error);
+    } else {
+      handleLocalStatusUpdate(orderId, res?.refunded ? "REFUNDED" : "CANCELED");
+    }
+  };
+
+  const selectedOrder = orders.find((o) => o.id === selectedOrderId) ?? null;
+
   return (
     <div className="space-y-4">
-      {/* Barra de Notificações e Status */}
+      {/* Barra de Notificações */}
       {hasPending && (
         <div className="bg-amber-500/10 border-2 border-amber-500/30 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in">
           <div className="flex items-center gap-3">
@@ -100,7 +167,11 @@ export function OrdersKanbanClient({ initialOrders, audioIntervalSeconds = 0 }: 
             </div>
             <div>
               <h4 className="font-extrabold text-amber-950 text-sm flex items-center gap-2">
-                {pendingOrders.length} {pendingOrders.length === 1 ? "novo pedido aguardando" : "novos pedidos aguardando"}!
+                {pendingOrders.length}{" "}
+                {pendingOrders.length === 1
+                  ? "novo pedido aguardando"
+                  : "novos pedidos aguardando"}
+                !
                 <span className="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping" />
               </h4>
               <p className="text-xs text-amber-800">
@@ -119,7 +190,11 @@ export function OrdersKanbanClient({ initialOrders, audioIntervalSeconds = 0 }: 
               }`}
               title="Ativar/Desativar alerta sonoro contínuo"
             >
-              {audioEnabled ? <Volume2 className="w-4 h-4 text-amber-700" /> : <BellOff className="w-4 h-4 text-gray-400" />}
+              {audioEnabled ? (
+                <Volume2 className="w-4 h-4 text-amber-700" />
+              ) : (
+                <BellOff className="w-4 h-4 text-gray-400" />
+              )}
               {audioEnabled ? "Alerta Sonoro Ativo" : "Som Silenciado"}
             </button>
           </div>
@@ -128,20 +203,22 @@ export function OrdersKanbanClient({ initialOrders, audioIntervalSeconds = 0 }: 
 
       {/* Lista de Pedidos */}
       <div className="grid grid-cols-1 gap-4">
-        {initialOrders.map((order) => {
+        {orders.map((order) => {
           const isPending = order.status === "PENDING" || order.status === "RECEIVED";
+          const isProcessing = processingId === order.id;
 
           return (
             <div
               key={order.id}
-              className={`rounded-2xl p-4 lg:p-5 shadow-sm transition flex flex-col gap-3 lg:gap-4 relative overflow-hidden ${
+              onClick={() => setSelectedOrderId(order.id)}
+              className={`rounded-2xl p-4 lg:p-5 shadow-sm transition flex flex-col gap-3 lg:gap-4 relative cursor-pointer ${
                 isPending
                   ? "bg-amber-50/60 border-2 border-amber-400 ring-4 ring-amber-200/50 animate-pulse"
-                  : "bg-white border border-gray-100 hover:shadow-md"
+                  : "bg-white border border-gray-100 hover:shadow-md hover:border-blue-100"
               }`}
             >
               {isPending && (
-                <div className="absolute top-0 right-0 bg-amber-500 text-white text-[9px] font-black uppercase px-3 py-0.5 rounded-bl-xl tracking-wider flex items-center gap-1">
+                <div className="absolute top-0 right-0 bg-amber-500 text-white text-[9px] font-black uppercase px-3 py-0.5 rounded-bl-xl rounded-tr-xl tracking-wider flex items-center gap-1">
                   <AlertCircle className="w-3 h-3" />
                   Ação Necessária
                 </div>
@@ -167,13 +244,17 @@ export function OrdersKanbanClient({ initialOrders, audioIntervalSeconds = 0 }: 
                   </span>
                 </div>
 
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="font-bold text-gray-900 text-base lg:text-lg">
                       {order.user.name}
                     </h3>
                     <span className="text-xs text-gray-400 font-mono">
                       #{order.id.slice(-6).toUpperCase()}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">
+                      <Eye size={11} />
+                      Ver Detalhes
                     </span>
                   </div>
 
@@ -182,8 +263,14 @@ export function OrdersKanbanClient({ initialOrders, audioIntervalSeconds = 0 }: 
                       className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${
                         isPending
                           ? "bg-amber-200 text-amber-900"
+                          : order.status === "CONFIRMED"
+                          ? "bg-emerald-100 text-emerald-700"
                           : order.status === "PREPARING"
                           ? "bg-orange-100 text-orange-700"
+                          : order.status === "READY_FOR_PICKUP"
+                          ? "bg-blue-100 text-blue-700"
+                          : order.status === "IN_TRANSIT"
+                          ? "bg-purple-100 text-purple-700"
                           : order.status === "DONE" || order.status === "COMPLETED"
                           ? "bg-green-100 text-green-700"
                           : order.status === "REFUNDED"
@@ -195,10 +282,16 @@ export function OrdersKanbanClient({ initialOrders, audioIntervalSeconds = 0 }: 
                     >
                       {isPending
                         ? "Aguardando Confirmação"
+                        : order.status === "CONFIRMED"
+                        ? "Confirmado"
                         : order.status === "PREPARING"
                         ? "Preparando"
+                        : order.status === "READY_FOR_PICKUP"
+                        ? "Pronto p/ Retirada"
+                        : order.status === "IN_TRANSIT"
+                        ? "Saiu p/ Entrega"
                         : order.status === "DONE" || order.status === "COMPLETED"
-                        ? "Finalizado"
+                        ? "Concluído"
                         : order.status === "REFUNDED"
                         ? "Estornado (Pix)"
                         : order.status === "CANCELLED" || order.status === "CANCELED"
@@ -240,8 +333,36 @@ export function OrdersKanbanClient({ initialOrders, audioIntervalSeconds = 0 }: 
                 </div>
               </div>
 
+              {/* Botões Aceitar / Recusar (Padrão Agenda) — apenas para pedidos pendentes */}
+              {isPending && (
+                <div
+                  className="flex gap-2 pt-2 border-t border-amber-200/70"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button
+                    onClick={(e) => handleAcceptCard(e, order.id)}
+                    disabled={isProcessing}
+                    className="flex-1 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50"
+                  >
+                    <Check size={15} />
+                    Aceitar Pedido
+                  </button>
+                  <button
+                    onClick={(e) => handleRejectCard(e, order.id)}
+                    disabled={isProcessing}
+                    className="flex-1 bg-red-50 hover:bg-red-100 active:scale-[0.99] text-red-700 font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5 border border-red-200 disabled:opacity-50"
+                  >
+                    <X size={15} />
+                    Recusar
+                  </button>
+                </div>
+              )}
+
               {/* Linha de Ações e Totais */}
-              <div className="flex flex-row items-center justify-between gap-3 pt-3 border-t border-gray-100 lg:border-0 lg:pt-0 lg:justify-end lg:gap-6 flex-wrap">
+              <div
+                className="flex flex-row items-center justify-between gap-3 pt-3 border-t border-gray-100 lg:border-0 lg:pt-0 lg:justify-end lg:gap-6 flex-wrap"
+                onClick={(e) => e.stopPropagation()}
+              >
                 {order.scheduledAt && (
                   <div className="flex items-center gap-2 text-xs text-amber-700 bg-amber-100/70 px-3 py-1.5 rounded-xl border border-amber-200">
                     <Calendar size={14} />
@@ -284,13 +405,26 @@ export function OrdersKanbanClient({ initialOrders, audioIntervalSeconds = 0 }: 
                   currentStatus={order.status}
                   userPhone={order.user.phone}
                   totalAmount={order.totalAmount}
+                  onStatusUpdated={(newStatus) =>
+                    handleLocalStatusUpdate(order.id, newStatus)
+                  }
                 />
               </div>
             </div>
           );
         })}
       </div>
+
+      {/* Modal de Detalhes */}
+      {selectedOrder && (
+        <OrderDetailModal
+          order={selectedOrder as OrderModalData}
+          onClose={() => setSelectedOrderId(null)}
+          onOrderUpdated={(newStatus) => {
+            handleLocalStatusUpdate(selectedOrder.id, newStatus);
+          }}
+        />
+      )}
     </div>
   );
 }
-

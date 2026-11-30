@@ -13,6 +13,7 @@ export default async function PedidosPage() {
       orderBy: { createdAt: "desc" },
       include: {
         user: true,
+        customerAddress: true,
         items: {
           include: { product: true },
         },

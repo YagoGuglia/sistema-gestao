@@ -1,43 +1,94 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import { updateOrderStatus, cancelOrder } from "@/app/actions/order-actions";
-import { 
-  Clock, Flame, CheckCircle, XCircle, 
-  ChevronDown, Loader2, AlertTriangle, X, Pencil
+import {
+  Clock,
+  Flame,
+  CheckCircle,
+  XCircle,
+  ChevronDown,
+  Loader2,
+  AlertTriangle,
+  X,
+  Pencil,
+  PackageCheck,
+  Truck,
 } from "lucide-react";
 import Link from "next/link";
 
 const STATUS_OPTIONS = [
-  { value: "RECEIVED",  label: "Recebido",    color: "yellow",  icon: Clock },
-  { value: "PREPARING", label: "Preparando",  color: "orange",  icon: Flame },
-  { value: "DONE",      label: "Finalizado",  color: "green",   icon: CheckCircle },
-  { value: "CANCELLED", label: "Cancelar",    color: "red",     icon: XCircle },
+  { value: "PENDING", label: "Recebido", color: "yellow", icon: Clock },
+  { value: "PREPARING", label: "Preparando", color: "orange", icon: Flame },
+  { value: "READY_FOR_PICKUP", label: "Pronto para Retirada", color: "blue", icon: PackageCheck },
+  { value: "IN_TRANSIT", label: "Saiu para Entrega", color: "purple", icon: Truck },
+  { value: "COMPLETED", label: "Concluído", color: "green", icon: CheckCircle },
+  { value: "CANCELLED", label: "Cancelar", color: "red", icon: XCircle },
 ];
-
-const colorMap: Record<string, string> = {
-  yellow: "bg-yellow-500 hover:bg-yellow-600 text-white",
-  orange: "bg-orange-500 hover:bg-orange-600 text-white",
-  green:  "bg-green-600 hover:bg-green-700 text-white",
-  red:    "bg-red-600 hover:bg-red-700 text-white",
-};
 
 interface OrderActionsProps {
   orderId: string;
   currentStatus: string;
   userPhone: string;
   totalAmount: number;
+  onStatusUpdated?: (newStatus: string) => void;
 }
 
-export function OrderActions({ orderId, currentStatus, userPhone, totalAmount }: OrderActionsProps) {
+export function OrderActions({
+  orderId,
+  currentStatus,
+  userPhone,
+  totalAmount,
+  onStatusUpdated,
+}: OrderActionsProps) {
   const [isPending, startTransition] = useTransition();
   const [showDropdown, setShowDropdown] = useState(false);
+  const [dropdownCoords, setDropdownCoords] = useState<{ top: number; left: number; openUp: boolean } | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
   const [cancelError, setCancelError] = useState("");
   const [cancelLoading, setCancelLoading] = useState(false);
 
-  const isCancelled = currentStatus === "CANCELLED";
+  const isCancelled =
+    currentStatus === "CANCELLED" ||
+    currentStatus === "CANCELED" ||
+    currentStatus === "REFUNDED";
+
+  const updateDropdownPosition = () => {
+    if (!triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    const menuWidth = 200;
+    const estimatedMenuHeight = 230;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const openUp = spaceBelow < estimatedMenuHeight && rect.top > estimatedMenuHeight;
+
+    const left = Math.max(8, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 8));
+    const top = openUp ? rect.top - 6 : rect.bottom + 6;
+    setDropdownCoords({ top, left, openUp });
+  };
+
+  const toggleDropdown = () => {
+    if (!showDropdown) {
+      updateDropdownPosition();
+      setShowDropdown(true);
+    } else {
+      setShowDropdown(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!showDropdown) return;
+    const handleScrollOrResize = () => updateDropdownPosition();
+    window.addEventListener("scroll", handleScrollOrResize, true);
+    window.addEventListener("resize", handleScrollOrResize);
+    return () => {
+      window.removeEventListener("scroll", handleScrollOrResize, true);
+      window.removeEventListener("resize", handleScrollOrResize);
+    };
+  }, [showDropdown]);
 
   const handleStatusChange = (newStatus: string) => {
     if (newStatus === "CANCELLED") {
@@ -46,6 +97,7 @@ export function OrderActions({ orderId, currentStatus, userPhone, totalAmount }:
       return;
     }
     setShowDropdown(false);
+    onStatusUpdated?.(newStatus);
     startTransition(async () => {
       await updateOrderStatus(orderId, newStatus);
     });
@@ -65,26 +117,21 @@ export function OrderActions({ orderId, currentStatus, userPhone, totalAmount }:
     } else {
       setShowCancelModal(false);
       setCancelReason("");
+      onStatusUpdated?.(result?.refunded ? "REFUNDED" : "CANCELED");
     }
   };
-
-  const currentStatusOption = STATUS_OPTIONS.find(s => s.value === currentStatus);
 
   const handleWhatsApp = () => {
     const baseUrl = window.location.origin;
     const receiptUrl = `${baseUrl}/recibo/${orderId}`;
     const shortCode = orderId.slice(-6).toUpperCase();
-    
-    // Remove tudo que não for número
+
     let cleanPhone = userPhone.replace(/\D/g, "");
-    
-    // Se o número tiver 10 ou 11 dígitos, provavelmente é do Brasil sem o DDI
     if (cleanPhone.length === 10 || cleanPhone.length === 11) {
       cleanPhone = `55${cleanPhone}`;
     }
 
-    const formattedTotal = totalAmount.toFixed(2).replace('.', ',');
-
+    const formattedTotal = totalAmount.toFixed(2).replace(".", ",");
     const text = `Olá! 👋
 
 ✅ Seu pedido *#${shortCode}* no valor de *R$ ${formattedTotal}* foi registrado com sucesso!
@@ -92,9 +139,19 @@ export function OrderActions({ orderId, currentStatus, userPhone, totalAmount }:
 📄 *Comprovante:* ${receiptUrl}
 
 Qualquer dúvida, fale conosco por aqui mesmo. 😊`;
-    
-    window.open(`https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(text)}`, '_blank');
+
+    window.open(
+      `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(text)}`,
+      "_blank"
+    );
   };
+
+  const normalizedCurrent =
+    currentStatus === "RECEIVED"
+      ? "PENDING"
+      : currentStatus === "DONE"
+      ? "COMPLETED"
+      : currentStatus;
 
   return (
     <>
@@ -117,7 +174,23 @@ Qualquer dúvida, fale conosco por aqui mesmo. 😊`;
           className="flex items-center justify-center p-1.5 w-8 h-8 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg transition"
           title="Ver Recibo"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+            <polyline points="14 2 14 8 20 8" />
+            <path d="M16 13H8" />
+            <path d="M16 17H8" />
+            <path d="M10 9H8" />
+          </svg>
         </Link>
 
         {/* Edit Button */}
@@ -129,47 +202,75 @@ Qualquer dúvida, fale conosco por aqui mesmo. 😊`;
           <Pencil size={14} />
         </Link>
 
-        {/* Status Dropdown */}
+        {/* Status Dropdown via Portal */}
         {!isCancelled && (
           <div className="relative">
             <button
-              onClick={() => setShowDropdown(!showDropdown)}
+              ref={triggerRef}
+              onClick={toggleDropdown}
               disabled={isPending}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs font-bold transition disabled:opacity-50"
             >
               {isPending ? <Loader2 size={12} className="animate-spin" /> : null}
               Status
-              <ChevronDown size={12} className={`transition-transform ${showDropdown ? 'rotate-180' : ''}`} />
+              <ChevronDown
+                size={12}
+                className={`transition-transform ${showDropdown ? "rotate-180" : ""}`}
+              />
             </button>
 
-            {showDropdown && (
-              <>
-                {/* Backdrop */}
-                <div className="fixed inset-0 z-10" onClick={() => setShowDropdown(false)} />
-                <div className="absolute right-0 top-full mt-1 z-20 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden min-w-[150px]">
-                  {STATUS_OPTIONS.filter(s => s.value !== currentStatus).map(option => {
-                    const Icon = option.icon;
-                    return (
-                      <button
-                        key={option.value}
-                        onClick={() => handleStatusChange(option.value)}
-                        className={`w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left hover:bg-gray-50 transition ${
-                          option.value === "CANCELLED" ? "text-red-600 border-t border-gray-100 mt-1" : "text-gray-700"
-                        }`}
-                      >
-                        <Icon size={13} />
-                        {option.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </>
-            )}
+            {showDropdown &&
+              dropdownCoords &&
+              typeof document !== "undefined" &&
+              createPortal(
+                <>
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShowDropdown(false);
+                    }}
+                  />
+                  <div
+                    style={{
+                      position: "fixed",
+                      top: dropdownCoords.top,
+                      left: dropdownCoords.left,
+                      transform: dropdownCoords.openUp ? "translateY(-100%)" : undefined,
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                    className="z-50 bg-white rounded-xl shadow-2xl border border-gray-200 py-1 min-w-[200px]"
+                  >
+                    {STATUS_OPTIONS.filter((s) => s.value !== normalizedCurrent).map(
+                      (option) => {
+                        const Icon = option.icon;
+                        return (
+                          <button
+                            key={option.value}
+                            onClick={() => handleStatusChange(option.value)}
+                            className={`w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left hover:bg-gray-50 transition ${
+                              option.value === "CANCELLED"
+                                ? "text-red-600 border-t border-gray-100 mt-1"
+                                : "text-gray-700"
+                            }`}
+                          >
+                            <Icon size={14} />
+                            {option.label}
+                          </button>
+                        );
+                      }
+                    )}
+                  </div>
+                </>,
+                document.body
+              )}
           </div>
         )}
 
         {isCancelled && (
-          <span className="text-[10px] font-black text-red-400 uppercase tracking-wider">Cancelado</span>
+          <span className="text-[10px] font-black text-red-400 uppercase tracking-wider">
+            {currentStatus === "REFUNDED" ? "Estornado" : "Cancelado"}
+          </span>
         )}
       </div>
 
@@ -187,7 +288,14 @@ Qualquer dúvida, fale conosco por aqui mesmo. 😊`;
                   <p className="text-xs text-gray-500">#{orderId.slice(-6).toUpperCase()}</p>
                 </div>
               </div>
-              <button onClick={() => { setShowCancelModal(false); setCancelReason(""); setCancelError(""); }} className="text-gray-400 hover:text-gray-600 p-1">
+              <button
+                onClick={() => {
+                  setShowCancelModal(false);
+                  setCancelReason("");
+                  setCancelError("");
+                }}
+                className="text-gray-400 hover:text-gray-600 p-1"
+              >
                 <X size={18} />
               </button>
             </div>
@@ -195,7 +303,8 @@ Qualquer dúvida, fale conosco por aqui mesmo. 😊`;
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex gap-2 mb-4">
               <AlertTriangle size={14} className="text-amber-600 shrink-0 mt-0.5" />
               <p className="text-xs text-amber-700 font-medium leading-relaxed">
-                O estoque dos itens será <strong>restaurado automaticamente</strong>. Esta ação não pode ser desfeita.
+                O estoque dos itens será <strong>restaurado automaticamente</strong>. Esta ação
+                não pode ser desfeita.
               </p>
             </div>
 
@@ -205,7 +314,10 @@ Qualquer dúvida, fale conosco por aqui mesmo. 😊`;
               </label>
               <textarea
                 value={cancelReason}
-                onChange={(e) => { setCancelReason(e.target.value); setCancelError(""); }}
+                onChange={(e) => {
+                  setCancelReason(e.target.value);
+                  setCancelError("");
+                }}
                 placeholder="Ex: Cliente desistiu, pagamento não aprovado, falta de ingrediente..."
                 className="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-red-500 text-sm resize-none"
                 rows={3}
@@ -220,7 +332,11 @@ Qualquer dúvida, fale conosco por aqui mesmo. 😊`;
 
             <div className="flex gap-3">
               <button
-                onClick={() => { setShowCancelModal(false); setCancelReason(""); setCancelError(""); }}
+                onClick={() => {
+                  setShowCancelModal(false);
+                  setCancelReason("");
+                  setCancelError("");
+                }}
                 className="flex-1 py-2.5 border border-gray-200 rounded-xl text-sm font-bold text-gray-600 hover:bg-gray-50 transition"
               >
                 Voltar
