@@ -484,7 +484,12 @@ export function OrderDetailModal({ order, onClose, onOrderUpdated }: OrderDetail
 
           {!isPendingStatus && !isFinalStatus && !showCancelSection && (
             <div className="flex gap-2 flex-wrap">
-              {STATUS_OPTIONS.filter((s) => s.value !== localStatus).map((opt) => (
+              {STATUS_OPTIONS.filter((s) => {
+                if (s.value === localStatus) return false;
+                if (order.orderType === "RETIRADA" && s.value === "IN_TRANSIT") return false;
+                if (order.orderType === "DELIVERY" && s.value === "READY_FOR_PICKUP") return false;
+                return true;
+              }).map((opt) => (
                 <button
                   key={opt.value}
                   onClick={() => handleStatusChange(opt.value)}

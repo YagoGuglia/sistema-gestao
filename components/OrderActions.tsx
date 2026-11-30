@@ -30,6 +30,7 @@ const STATUS_OPTIONS = [
 interface OrderActionsProps {
   orderId: string;
   currentStatus: string;
+  orderType?: string;
   userPhone: string;
   totalAmount: number;
   onStatusUpdated?: (newStatus: string) => void;
@@ -38,6 +39,7 @@ interface OrderActionsProps {
 export function OrderActions({
   orderId,
   currentStatus,
+  orderType = "RETIRADA",
   userPhone,
   totalAmount,
   onStatusUpdated,
@@ -241,7 +243,12 @@ Qualquer dúvida, fale conosco por aqui mesmo. 😊`;
                     onClick={(e) => e.stopPropagation()}
                     className="z-50 bg-white rounded-xl shadow-2xl border border-gray-200 py-1 min-w-[200px]"
                   >
-                    {STATUS_OPTIONS.filter((s) => s.value !== normalizedCurrent).map(
+                    {STATUS_OPTIONS.filter((s) => {
+                      if (s.value === normalizedCurrent) return false;
+                      if (orderType === "RETIRADA" && s.value === "IN_TRANSIT") return false;
+                      if (orderType === "DELIVERY" && s.value === "READY_FOR_PICKUP") return false;
+                      return true;
+                    }).map(
                       (option) => {
                         const Icon = option.icon;
                         return (

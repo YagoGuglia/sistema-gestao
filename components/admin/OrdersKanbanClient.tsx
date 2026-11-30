@@ -13,6 +13,10 @@ import {
   Check,
   X,
   Eye,
+  Truck,
+  PackageCheck,
+  CheckCircle2,
+  ListFilter,
 } from "lucide-react";
 import Link from "next/link";
 import { OrderActions } from "@/components/OrderActions";
@@ -21,7 +25,7 @@ import {
   type OrderModalAddress,
   type OrderModalData,
 } from "@/components/admin/OrderDetailModal";
-import { acceptOrder, rejectOrder } from "@/app/actions/order-actions";
+import { acceptOrder, rejectOrder, updateOrderStatus } from "@/app/actions/order-actions";
 
 export interface OrderItemData {
   id: string;
@@ -71,6 +75,10 @@ interface OrdersKanbanClientProps {
   audioIntervalSeconds: number;
 }
 
+type TabKey = "ALL" | "DELIVERY" | "RETIRADA" | "SCHEDULED";
+
+const FINAL_STATUSES = new Set(["COMPLETED", "DONE", "CANCELED", "CANCELLED", "REFUNDED"]);
+
 export function OrdersKanbanClient({
   initialOrders,
   audioIntervalSeconds = 0,
@@ -80,6 +88,7 @@ export function OrdersKanbanClient({
   const [orders, setOrders] = useState<OrderData[]>(initialOrders);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [processingId, setProcessingId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<TabKey>("ALL");
 
   useEffect(() => {
     setOrders(initialOrders);
@@ -154,6 +163,63 @@ export function OrdersKanbanClient({
     }
   };
 
+  const handleAdvanceStatus = async (
+    e: React.MouseEvent,
+    orderId: string,
+    nextStatus: string
+  ) => {
+    e.stopPropagation();
+    setProcessingId(orderId);
+    handleLocalStatusUpdate(orderId, nextStatus);
+    const res = await updateOrderStatus(orderId, nextStatus);
+    setProcessingId(null);
+    if (res?.error) {
+      alert(res.error);
+    }
+  };
+
+  const isActiveOrder = (o: OrderData) => !FINAL_STATUSES.has(o.status);
+
+  const deliveryOrders = orders.filter((o) => o.orderType === "DELIVERY");
+  const retiradaOrders = orders.filter((o) => o.orderType === "RETIRADA");
+  const scheduledOrders = orders.filter((o) => Boolean(o.scheduledAt));
+
+  const tabs: { key: TabKey; label: string; activeCount: number; icon: React.ReactNode }[] = [
+    {
+      key: "ALL",
+      label: "Todos",
+      activeCount: orders.filter(isActiveOrder).length,
+      icon: <ListFilter size={14} />,
+    },
+    {
+      key: "DELIVERY",
+      label: "Entrega (Delivery)",
+      activeCount: deliveryOrders.filter(isActiveOrder).length,
+      icon: <Truck size={14} />,
+    },
+    {
+      key: "RETIRADA",
+      label: "Retirada",
+      activeCount: retiradaOrders.filter(isActiveOrder).length,
+      icon: <PackageSearch size={14} />,
+    },
+    {
+      key: "SCHEDULED",
+      label: "Agendamentos",
+      activeCount: scheduledOrders.filter(isActiveOrder).length,
+      icon: <Calendar size={14} />,
+    },
+  ];
+
+  const filteredOrders =
+    activeTab === "ALL"
+      ? orders
+      : activeTab === "DELIVERY"
+      ? deliveryOrders
+      : activeTab === "RETIRADA"
+      ? retiradaOrders
+      : scheduledOrders;
+
   const selectedOrder = orders.find((o) => o.id === selectedOrderId) ?? null;
 
   return (
@@ -201,219 +267,331 @@ export function OrdersKanbanClient({
         </div>
       )}
 
-      {/* Lista de Pedidos */}
-      <div className="grid grid-cols-1 gap-4">
-        {orders.map((order) => {
-          const isPending = order.status === "PENDING" || order.status === "RECEIVED";
-          const isProcessing = processingId === order.id;
-
+      {/* Abas de Subdivisão por Modalidade */}
+      <div
+        role="tablist"
+        aria-label="Filtrar pedidos por modalidade"
+        className="flex items-center gap-1.5 bg-gray-100/90 p-1.5 rounded-2xl border border-gray-200/80 overflow-x-auto"
+      >
+        {tabs.map((tab) => {
+          const isSelected = activeTab === tab.key;
           return (
-            <div
-              key={order.id}
-              onClick={() => setSelectedOrderId(order.id)}
-              className={`rounded-2xl p-4 lg:p-5 shadow-sm transition flex flex-col gap-3 lg:gap-4 relative cursor-pointer ${
-                isPending
-                  ? "bg-amber-50/60 border-2 border-amber-400 ring-4 ring-amber-200/50 animate-pulse"
-                  : "bg-white border border-gray-100 hover:shadow-md hover:border-blue-100"
+            <button
+              key={tab.key}
+              role="tab"
+              aria-selected={isSelected}
+              onClick={() => setActiveTab(tab.key)}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+                isSelected
+                  ? "bg-white text-gray-900 shadow-sm border border-gray-200/70"
+                  : "text-gray-600 hover:text-gray-900 hover:bg-white/60"
               }`}
             >
-              {isPending && (
-                <div className="absolute top-0 right-0 bg-amber-500 text-white text-[9px] font-black uppercase px-3 py-0.5 rounded-bl-xl rounded-tr-xl tracking-wider flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3" />
-                  Ação Necessária
-                </div>
-              )}
-
-              <div className="flex gap-3 lg:gap-4">
-                <div
-                  className={`flex flex-col items-center justify-center w-12 h-12 lg:w-14 lg:h-14 rounded-xl shrink-0 border ${
-                    isPending
-                      ? "border-amber-300 bg-amber-100/70"
-                      : "border-gray-100 bg-gray-50"
-                  }`}
-                >
-                  <span className="text-[9px] font-black uppercase text-gray-400 tracking-wider">
-                    Dia
-                  </span>
-                  <span
-                    className={`text-base lg:text-lg font-black ${
-                      isPending ? "text-amber-700" : "text-blue-600"
-                    }`}
-                  >
-                    {new Date(order.createdAt).getDate().toString().padStart(2, "0")}
-                  </span>
-                </div>
-
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-bold text-gray-900 text-base lg:text-lg">
-                      {order.user.name}
-                    </h3>
-                    <span className="text-xs text-gray-400 font-mono">
-                      #{order.id.slice(-6).toUpperCase()}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">
-                      <Eye size={11} />
-                      Ver Detalhes
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2 mt-1 flex-wrap">
-                    <span
-                      className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${
-                        isPending
-                          ? "bg-amber-200 text-amber-900"
-                          : order.status === "CONFIRMED"
-                          ? "bg-emerald-100 text-emerald-700"
-                          : order.status === "PREPARING"
-                          ? "bg-orange-100 text-orange-700"
-                          : order.status === "READY_FOR_PICKUP"
-                          ? "bg-blue-100 text-blue-700"
-                          : order.status === "IN_TRANSIT"
-                          ? "bg-purple-100 text-purple-700"
-                          : order.status === "DONE" || order.status === "COMPLETED"
-                          ? "bg-green-100 text-green-700"
-                          : order.status === "REFUNDED"
-                          ? "bg-purple-100 text-purple-700 font-bold"
-                          : order.status === "CANCELLED" || order.status === "CANCELED"
-                          ? "bg-red-100 text-red-700"
-                          : "bg-gray-100 text-gray-700"
-                      }`}
-                    >
-                      {isPending
-                        ? "Aguardando Confirmação"
-                        : order.status === "CONFIRMED"
-                        ? "Confirmado"
-                        : order.status === "PREPARING"
-                        ? "Preparando"
-                        : order.status === "READY_FOR_PICKUP"
-                        ? "Pronto p/ Retirada"
-                        : order.status === "IN_TRANSIT"
-                        ? "Saiu p/ Entrega"
-                        : order.status === "DONE" || order.status === "COMPLETED"
-                        ? "Concluído"
-                        : order.status === "REFUNDED"
-                        ? "Estornado (Pix)"
-                        : order.status === "CANCELLED" || order.status === "CANCELED"
-                        ? "Cancelado"
-                        : order.status}
-                    </span>
-
-                    <span
-                      className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider flex items-center gap-1 ${
-                        order.orderType === "DELIVERY"
-                          ? "bg-purple-100 text-purple-700"
-                          : "bg-blue-100 text-blue-700"
-                      }`}
-                    >
-                      {order.orderType === "DELIVERY" ? (
-                        <MapPin size={10} />
-                      ) : (
-                        <PackageSearch size={10} />
-                      )}
-                      {order.orderType}
-                    </span>
-
-                    <span className="text-[10px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded-md font-bold">
-                      {order.paymentMethod}
-                    </span>
-
-                    {order.items.length > 0 && (
-                      <span className="text-[10px] text-gray-400 font-medium">
-                        {order.items.reduce((acc, i) => acc + i.quantity, 0)} itens
-                      </span>
-                    )}
-                  </div>
-
-                  {order.observation && (
-                    <p className="text-[11px] text-gray-500 mt-1 italic line-clamp-2">
-                      📝 {order.observation}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Botões Aceitar / Recusar (Padrão Agenda) — apenas para pedidos pendentes */}
-              {isPending && (
-                <div
-                  className="flex gap-2 pt-2 border-t border-amber-200/70"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <button
-                    onClick={(e) => handleAcceptCard(e, order.id)}
-                    disabled={isProcessing}
-                    className="flex-1 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50"
-                  >
-                    <Check size={15} />
-                    Aceitar Pedido
-                  </button>
-                  <button
-                    onClick={(e) => handleRejectCard(e, order.id)}
-                    disabled={isProcessing}
-                    className="flex-1 bg-red-50 hover:bg-red-100 active:scale-[0.99] text-red-700 font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5 border border-red-200 disabled:opacity-50"
-                  >
-                    <X size={15} />
-                    Recusar
-                  </button>
-                </div>
-              )}
-
-              {/* Linha de Ações e Totais */}
-              <div
-                className="flex flex-row items-center justify-between gap-3 pt-3 border-t border-gray-100 lg:border-0 lg:pt-0 lg:justify-end lg:gap-6 flex-wrap"
-                onClick={(e) => e.stopPropagation()}
+              {tab.icon}
+              <span>{tab.label}</span>
+              <span
+                className={`px-1.5 py-0.5 rounded-md text-[10px] font-black ${
+                  tab.activeCount > 0
+                    ? isSelected
+                      ? "bg-blue-600 text-white"
+                      : "bg-amber-100 text-amber-800"
+                    : "bg-gray-200 text-gray-500"
+                }`}
               >
-                {order.scheduledAt && (
-                  <div className="flex items-center gap-2 text-xs text-amber-700 bg-amber-100/70 px-3 py-1.5 rounded-xl border border-amber-200">
-                    <Calendar size={14} />
-                    <span className="font-bold">
-                      {new Date(order.scheduledAt).toLocaleString("pt-BR", {
-                        day: "2-digit",
-                        month: "2-digit",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </span>
-                  </div>
-                )}
-
-                <div className="text-right">
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-                    Total
-                  </p>
-                  <p className="text-lg lg:text-xl font-black text-gray-900">
-                    {new Intl.NumberFormat("pt-BR", {
-                      style: "currency",
-                      currency: "BRL",
-                    }).format(order.totalAmount)}
-                  </p>
-                </div>
-
-                {/* Botão de Impressão Térmica 58mm */}
-                <Link
-                  href={`/recibo/${order.id}/termica`}
-                  target="_blank"
-                  className="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold px-3 py-2 rounded-xl transition shadow-sm border border-gray-200"
-                  title="Imprimir Cupom Térmico 58mm"
-                >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Cupom 58mm</span>
-                </Link>
-
-                <OrderActions
-                  orderId={order.id}
-                  currentStatus={order.status}
-                  userPhone={order.user.phone}
-                  totalAmount={order.totalAmount}
-                  onStatusUpdated={(newStatus) =>
-                    handleLocalStatusUpdate(order.id, newStatus)
-                  }
-                />
-              </div>
-            </div>
+                {tab.activeCount}
+              </span>
+            </button>
           );
         })}
       </div>
+
+      {/* Lista Compacta de Pedidos */}
+      {filteredOrders.length === 0 ? (
+        <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center text-sm text-gray-500 font-medium">
+          Nenhum pedido encontrado nesta modalidade.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3">
+          {filteredOrders.map((order) => {
+            const isPending = order.status === "PENDING" || order.status === "RECEIVED";
+            const isProcessing = processingId === order.id;
+            const isScheduled = Boolean(order.scheduledAt);
+            const isPreparing = order.status === "PREPARING" || order.status === "CONFIRMED";
+            const isReadyOrTransit =
+              order.status === "READY_FOR_PICKUP" || order.status === "IN_TRANSIT";
+
+            return (
+              <div
+                key={order.id}
+                onClick={() => setSelectedOrderId(order.id)}
+                className={`rounded-2xl px-4 py-3.5 shadow-sm transition flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 relative cursor-pointer ${
+                  isPending
+                    ? "bg-amber-50/70 border-2 border-amber-400 ring-2 ring-amber-200/60 animate-pulse"
+                    : "bg-white border border-gray-100 hover:shadow-md hover:border-blue-100"
+                }`}
+              >
+                {isPending && (
+                  <div className="absolute -top-2.5 left-4 bg-amber-500 text-white text-[9px] font-black uppercase px-2.5 py-0.5 rounded-full tracking-wider flex items-center gap-1 shadow-sm">
+                    <AlertCircle className="w-3 h-3" />
+                    Ação Necessária
+                  </div>
+                )}
+
+                {/* Esquerda: Dia + Cliente + Badges */}
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div
+                    className={`flex flex-col items-center justify-center w-11 h-11 rounded-xl shrink-0 border ${
+                      isPending
+                        ? "border-amber-300 bg-amber-100/70"
+                        : "border-gray-100 bg-gray-50"
+                    }`}
+                  >
+                    <span className="text-[8px] font-black uppercase text-gray-400 tracking-wider">
+                      Dia
+                    </span>
+                    <span
+                      className={`text-sm font-black leading-none ${
+                        isPending ? "text-amber-700" : "text-blue-600"
+                      }`}
+                    >
+                      {new Date(order.createdAt).getDate().toString().padStart(2, "0")}
+                    </span>
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-bold text-gray-900 text-sm lg:text-base truncate">
+                        {order.user.name}
+                      </h3>
+                      <span className="text-[11px] text-gray-400 font-mono">
+                        #{order.id.slice(-6).toUpperCase()}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded-md">
+                        <Eye size={10} />
+                        Detalhes
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                      <span
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${
+                          isPending
+                            ? "bg-amber-200 text-amber-900"
+                            : order.status === "CONFIRMED"
+                            ? "bg-emerald-100 text-emerald-700"
+                            : order.status === "PREPARING"
+                            ? "bg-orange-100 text-orange-700"
+                            : order.status === "READY_FOR_PICKUP"
+                            ? "bg-blue-100 text-blue-700"
+                            : order.status === "IN_TRANSIT"
+                            ? "bg-purple-100 text-purple-700"
+                            : order.status === "DONE" || order.status === "COMPLETED"
+                            ? "bg-green-100 text-green-700"
+                            : order.status === "REFUNDED"
+                            ? "bg-purple-100 text-purple-700 font-bold"
+                            : order.status === "CANCELLED" || order.status === "CANCELED"
+                            ? "bg-red-100 text-red-700"
+                            : "bg-gray-100 text-gray-700"
+                        }`}
+                      >
+                        {isPending
+                          ? "Aguardando Confirmação"
+                          : order.status === "CONFIRMED"
+                          ? "Confirmado"
+                          : order.status === "PREPARING"
+                          ? "Preparando"
+                          : order.status === "READY_FOR_PICKUP"
+                          ? "Pronto p/ Retirada"
+                          : order.status === "IN_TRANSIT"
+                          ? "Saiu p/ Entrega"
+                          : order.status === "DONE" || order.status === "COMPLETED"
+                          ? "Concluído"
+                          : order.status === "REFUNDED"
+                          ? "Estornado (Pix)"
+                          : order.status === "CANCELLED" || order.status === "CANCELED"
+                          ? "Cancelado"
+                          : order.status}
+                      </span>
+
+                      <span
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider flex items-center gap-1 ${
+                          order.orderType === "DELIVERY"
+                            ? "bg-purple-100 text-purple-700"
+                            : "bg-blue-100 text-blue-700"
+                        }`}
+                      >
+                        {order.orderType === "DELIVERY" ? (
+                          <MapPin size={10} />
+                        ) : (
+                          <PackageSearch size={10} />
+                        )}
+                        {order.orderType}
+                      </span>
+
+                      <span className="text-[10px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded-md font-bold">
+                        {order.paymentMethod}
+                      </span>
+
+                      {order.items.length > 0 && (
+                        <span className="text-[10px] text-gray-400 font-medium">
+                          {order.items.reduce((acc, i) => acc + i.quantity, 0)} itens
+                        </span>
+                      )}
+                    </div>
+
+                    {order.observation && (
+                      <p className="text-[11px] text-gray-500 mt-1 italic truncate max-w-md">
+                        📝 {order.observation}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Direita (linha única no desktop): Agendamento + Total + Cupom + Próxima Etapa + Ações */}
+                <div
+                  className="flex flex-row items-center justify-between lg:justify-end gap-2.5 pt-2.5 border-t border-gray-100 lg:border-0 lg:pt-0 flex-wrap shrink-0"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {order.scheduledAt && (
+                    <div className="flex items-center gap-1.5 text-[11px] text-amber-800 bg-amber-100/80 px-2.5 py-1 rounded-lg border border-amber-200 font-bold">
+                      <Calendar size={12} />
+                      <span>
+                        {new Date(order.scheduledAt).toLocaleString("pt-BR", {
+                          day: "2-digit",
+                          month: "2-digit",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="text-left lg:text-right mr-1">
+                    <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-none">
+                      Total
+                    </p>
+                    <p className="text-sm lg:text-base font-black text-gray-900">
+                      {new Intl.NumberFormat("pt-BR", {
+                        style: "currency",
+                        currency: "BRL",
+                      }).format(order.totalAmount)}
+                    </p>
+                  </div>
+
+                  {/* Cupom 58mm */}
+                  <Link
+                    href={`/recibo/${order.id}/termica`}
+                    target="_blank"
+                    className="flex items-center gap-1 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold px-2.5 py-1.5 rounded-lg transition border border-gray-200"
+                    title="Imprimir Cupom Térmico 58mm"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    <span className="hidden xl:inline">58mm</span>
+                  </Link>
+
+                  {/* Fluxo Inteligente de 1 Clique */}
+                  {isPending && isScheduled && (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={(e) => handleAcceptCard(e, order.id)}
+                        disabled={isProcessing}
+                        className="flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg transition shadow-sm disabled:opacity-50"
+                        title="Confirmar Agendamento"
+                      >
+                        <Check size={13} />
+                        Confirmar
+                      </button>
+                      <button
+                        onClick={(e) => handleRejectCard(e, order.id)}
+                        disabled={isProcessing}
+                        className="flex items-center gap-1 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-2.5 py-1.5 rounded-lg transition disabled:opacity-50"
+                        title="Recusar Agendamento"
+                      >
+                        <X size={13} />
+                        Recusar
+                      </button>
+                    </div>
+                  )}
+
+                  {isPending && !isScheduled && (
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={(e) => handleAcceptCard(e, order.id)}
+                        disabled={isProcessing}
+                        className="flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition shadow-sm disabled:opacity-50"
+                        title="Aceitar Pedido"
+                      >
+                        <Check size={13} />
+                        Aceitar
+                      </button>
+                      <button
+                        onClick={(e) => handleRejectCard(e, order.id)}
+                        disabled={isProcessing}
+                        className="flex items-center justify-center w-7 h-7 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-lg transition disabled:opacity-50"
+                        title="Recusar Pedido"
+                      >
+                        <X size={13} />
+                      </button>
+                    </div>
+                  )}
+
+                  {isPreparing && (
+                    <button
+                      onClick={(e) =>
+                        handleAdvanceStatus(
+                          e,
+                          order.id,
+                          order.orderType === "DELIVERY" ? "IN_TRANSIT" : "READY_FOR_PICKUP"
+                        )
+                      }
+                      disabled={isProcessing}
+                      className={`flex items-center gap-1 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg transition shadow-sm disabled:opacity-50 ${
+                        order.orderType === "DELIVERY"
+                          ? "bg-purple-600 hover:bg-purple-700"
+                          : "bg-blue-600 hover:bg-blue-700"
+                      }`}
+                    >
+                      {order.orderType === "DELIVERY" ? (
+                        <>
+                          <Truck size={13} />
+                          Saiu p/ Entrega
+                        </>
+                      ) : (
+                        <>
+                          <PackageCheck size={13} />
+                          Pronto p/ Retirada
+                        </>
+                      )}
+                    </button>
+                  )}
+
+                  {isReadyOrTransit && (
+                    <button
+                      onClick={(e) => handleAdvanceStatus(e, order.id, "COMPLETED")}
+                      disabled={isProcessing}
+                      className="flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg transition shadow-sm disabled:opacity-50"
+                    >
+                      <CheckCircle2 size={13} />
+                      Concluir
+                    </button>
+                  )}
+
+                  <OrderActions
+                    orderId={order.id}
+                    currentStatus={order.status}
+                    orderType={order.orderType}
+                    userPhone={order.user.phone}
+                    totalAmount={order.totalAmount}
+                    onStatusUpdated={(newStatus) =>
+                      handleLocalStatusUpdate(order.id, newStatus)
+                    }
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Modal de Detalhes */}
       {selectedOrder && (
