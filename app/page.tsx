@@ -158,35 +158,35 @@ const NICHES: NicheData[] = [
     },
   },
   {
-    id: "restaurante",
-    emoji: "🍕",
-    title: "Restaurante, Hamburgueria & Lanchonete",
-    subtitle: "Delivery · Retirada no Balcão · Mesas",
-    category: "Delivery & Gastronomia",
-    accentColor: "from-amber-500 to-orange-600",
+    id: "presentes",
+    emoji: "🎁",
+    title: "Cestas, Flores & Presentes",
+    subtitle: "Cestas de Café · Buquês · Personalizados",
+    category: "Presentes & Variedades",
+    accentColor: "from-amber-500 to-rose-600",
     accentBg: "bg-amber-50",
-    textColor: "text-amber-700",
+    textColor: "text-amber-800",
     borderColor: "border-amber-200",
-    desc: "Cardápio digital que abre direto no celular sem app, kanban de pedidos em tempo real e impressão de comanda térmica de 58mm.",
+    desc: "Vitrine encantadora com fotos de alta qualidade, agendamento de data de entrega e mensagens personalizadas para presentes.",
     features: [
-      "Cardápio com foto, adicionais e ponto da carne",
-      "Taxa de entrega calculada por bairro ou fixo",
-      "Impressão térmica em 58mm pronta para cozinha/balcão",
-      "Kanban de pedidos com alerta sonoro contínuo",
+      "Catálogo com fotos, adicionais e cartões dedicatórios",
+      "Agendamento de data e horário exato de entrega",
+      "Controle de estoque de itens e embalagens",
+      "Recibo térmico e QR Code para acompanhamento pelo cliente",
     ],
     mockup: {
-      badge: "Hamburgueria Artesanal",
-      storeName: "Burger House Smash",
-      itemTitle: "Smash Duplo Bacon + Fritas Rústicas",
+      badge: "Cestas & Presentes Especiais",
+      storeName: "Presentes da Joana",
+      itemTitle: "Cesta de Café da Manhã Completa (2 pessoas)",
       itemDetails: [
-        "🥓 Ponto: Bem passado · Maionese da casa",
-        "🛵 Entrega: Rua das Acácias, 142 · Apto 32",
-        "💵 Pagamento: Pix na Entrega",
+        "🎀 Embalagem: Caixa cartonada com laço vermelho",
+        "💌 Cartão: 'Feliz Aniversário, com muito carinho!'",
+        "🛵 Entrega: Amanhã às 08:30 (Rua das Flores, 250)",
       ],
-      price: "R$ 44,90",
-      actionLabel: "Imprimir Comanda 58mm",
-      status: "SAIU PARA ENTREGA",
-      extraNote: "🖨️ Cupom emitido com QR Code de rastreio",
+      price: "R$ 149,90",
+      actionLabel: "Pedido Confirmado via Pix",
+      status: "EM PRODUÇÃO",
+      extraNote: "💝 Cartão personalizado anexado ao pedido",
     },
   },
   {
@@ -247,7 +247,7 @@ const FEATURES = [
     icon: <Printer size={22} className="text-gray-700" />,
     bg: "bg-gray-100",
     title: "Impressão Térmica 58mm",
-    desc: "Imprima comandas de cozinha, balcão e comprovantes em mini impressoras térmicas (POS58) com QR Code do recibo digital.",
+    desc: "Imprima recibos de pedidos, vias de balcão e comprovantes em mini impressoras térmicas (POS58) com QR Code do recibo digital.",
   },
   {
     icon: <Bell size={22} className="text-amber-600" />,
@@ -381,7 +381,7 @@ export default function LandingPage() {
             {[
               { title: "Pix Direto na Conta", desc: "Sem taxa por venda" },
               { title: "Agenda Inteligente", desc: "Sem conflito de horários" },
-              { title: "Comanda Térmica 58mm", desc: "Pronta para balcão e motoboy" },
+              { title: "Recibo Térmico 58mm", desc: "Pronto para balcão e entrega" },
               { title: "100% no seu WhatsApp", desc: "Link pronto para a bio" },
             ].map((prop) => (
               <div key={prop.title} className="bg-white/80 p-3 rounded-xl border border-gray-100 shadow-xs">
@@ -696,7 +696,7 @@ export default function LandingPage() {
                   </div>
                   <div className="flex items-center gap-2.5">
                     <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
-                    <span>Impressão de comanda térmica 58mm</span>
+                    <span>Impressão de recibo térmico 58mm</span>
                   </div>
                 </div>
               </div>
