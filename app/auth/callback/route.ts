@@ -70,6 +70,11 @@ export async function GET(request: Request) {
       let next = '/admin'
       const email = data.user.email
       const name = data.user.user_metadata?.full_name || data.user.email.split('@')[0]
+      const avatarUrl = data.user.user_metadata?.avatar_url || data.user.user_metadata?.picture || null
+      const safeNext =
+        nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//')
+          ? nextParam
+          : null
 
       let dbUser = await prisma.user.findUnique({ where: { email } })
 
@@ -78,16 +83,17 @@ export async function GET(request: Request) {
         if (!dbUser || dbUser.role !== 'SUPERADMIN') {
           dbUser = await prisma.user.upsert({
             where: { email },
-            update: { role: 'SUPERADMIN' },
+            update: { role: 'SUPERADMIN', avatarUrl: avatarUrl || undefined },
             create: {
               email,
               name: "Super Admin",
               role: 'SUPERADMIN',
-              phone: "00000000000"
+              phone: "00000000000",
+              avatarUrl
             }
           })
         }
-        next = '/superadmin'
+        next = safeNext || '/superadmin'
       } else if (!dbUser) {
         // Novo usuário (E-mail/Senha ou Google) -> Criar no Prisma
         dbUser = await prisma.user.create({
@@ -95,19 +101,28 @@ export async function GET(request: Request) {
             email,
             name,
             phone: data.user.user_metadata?.phone || "",
+            avatarUrl,
             role: plano ? 'TENANT' : 'CUSTOMER'
           }
         })
-        next = plano ? `/onboarding?plano=${plano}` : '/meus-pedidos'
-      } else if (dbUser.role === 'SUPERADMIN') {
-        next = '/superadmin'
-      } else if (dbUser.role === 'TENANT' || dbUser.tenantId) {
-        next = '/admin'
-      } else if (dbUser.role === 'CUSTOMER') {
-        // Se escolheu um plano explicitamente, permite onboarding para criar loja
-        next = plano ? `/onboarding?plano=${plano}` : '/meus-pedidos'
+        next = safeNext || (plano ? `/onboarding?plano=${plano}` : '/meus-pedidos')
       } else {
-        next = '/meus-pedidos'
+        if (avatarUrl && dbUser.avatarUrl !== avatarUrl) {
+          await prisma.user.update({
+            where: { id: dbUser.id },
+            data: { avatarUrl },
+          })
+        }
+        if (dbUser.role === 'SUPERADMIN') {
+          next = safeNext || '/superadmin'
+        } else if (dbUser.role === 'TENANT' || dbUser.tenantId) {
+          next = safeNext || '/admin'
+        } else if (dbUser.role === 'CUSTOMER') {
+          // Se veio de uma vitrine (/loja/[slug]), retorna exatamente para ela
+          next = safeNext || (plano ? `/onboarding?plano=${plano}` : '/meus-pedidos')
+        } else {
+          next = safeNext || '/meus-pedidos'
+        }
       }
 
       return NextResponse.redirect(`${appOrigin}${next}`)

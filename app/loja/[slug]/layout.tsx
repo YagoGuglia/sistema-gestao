@@ -13,7 +13,7 @@ export default async function LojaLayout({
   const resolvedParams = await params;
   return (
     <CustomerAuthProvider slug={resolvedParams.slug}>
-      <CartProvider>
+      <CartProvider slug={resolvedParams.slug}>
         {children}
         <CustomerLoginModal />
         <CustomerOrdersModal />

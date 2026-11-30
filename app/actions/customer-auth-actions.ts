@@ -1,15 +1,80 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { createClient } from "@/lib/supabase/server";
 
 export interface CustomerData {
   id: string;
   name: string;
+  email?: string | null;
   phone: string;
+  avatarUrl?: string | null;
   address?: string | null;
   neighborhood?: string | null;
   city?: string | null;
   addresses?: any[];
+}
+
+// Sincroniza usuário logado via Google (Supabase Auth) com o Prisma
+export async function syncGoogleCustomerSession(): Promise<{ customer: CustomerData | null }> {
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user || !user.email) {
+      return { customer: null };
+    }
+
+    const email = user.email;
+    const fullName =
+      user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
+      email.split("@")[0];
+    const avatarUrl =
+      user.user_metadata?.avatar_url ||
+      user.user_metadata?.picture ||
+      null;
+
+    let dbUser = await prisma.user.findUnique({
+      where: { email },
+      include: { addresses: { orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }] } },
+    });
+
+    if (!dbUser) {
+      dbUser = await prisma.user.create({
+        data: {
+          email,
+          name: fullName,
+          phone: user.user_metadata?.phone || "",
+          avatarUrl,
+          role: "CUSTOMER",
+        },
+        include: { addresses: true },
+      });
+    } else if (avatarUrl && dbUser.avatarUrl !== avatarUrl) {
+      dbUser = await prisma.user.update({
+        where: { id: dbUser.id },
+        data: { avatarUrl },
+        include: { addresses: { orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }] } },
+      });
+    }
+
+    return {
+      customer: {
+        id: dbUser.id,
+        name: dbUser.name,
+        email: dbUser.email,
+        phone: dbUser.phone,
+        avatarUrl: dbUser.avatarUrl,
+        address: dbUser.address,
+        neighborhood: dbUser.neighborhood,
+        city: dbUser.city,
+        addresses: dbUser.addresses,
+      },
+    };
+  } catch (error) {
+    console.error("Erro ao sincronizar sessão Google:", error);
+    return { customer: null };
+  }
 }
 
 // Limpa caracteres especiais mantendo apenas números
@@ -131,8 +196,8 @@ export async function customerLoginOrRegister({
   }
 }
 
-// Busca histórico de pedidos do cliente na loja
-export async function getCustomerOrders(slug: string, phone: string) {
+// Busca histórico de pedidos do cliente na loja (por userId ou telefone)
+export async function getCustomerOrders(slug: string, phone: string, userId?: string) {
   try {
     const tenant = await prisma.tenant.findUnique({
       where: { slug },
@@ -141,32 +206,45 @@ export async function getCustomerOrders(slug: string, phone: string) {
 
     if (!tenant) return { error: "Loja não encontrada." };
 
-    const cleanPhone = cleanPhoneDigits(phone);
+    const cleanPhone = phone ? cleanPhoneDigits(phone) : "";
+    let resolvedUserId = userId;
 
-    const user = await prisma.user.findUnique({
-      where: {
-        tenantId_phone: {
-          tenantId: tenant.id,
-          phone: cleanPhone,
+    if (!resolvedUserId && cleanPhone) {
+      const user = await prisma.user.findUnique({
+        where: {
+          tenantId_phone: {
+            tenantId: tenant.id,
+            phone: cleanPhone,
+          },
         },
-      },
-    });
+      });
+      resolvedUserId = user?.id;
+    }
 
-    if (!user) {
-      return { orders: [], storeWhatsApp: tenant.settings?.whatsappNumber || null };
+    if (!resolvedUserId) {
+      return {
+        orders: [],
+        storeWhatsApp: tenant.settings?.whatsappNumber || null,
+        storeName: tenant.settings?.companyName || tenant.name,
+      };
     }
 
     const orders = await prisma.order.findMany({
       where: {
         tenantId: tenant.id,
-        userId: user.id,
+        userId: resolvedUserId,
       },
       include: {
         items: {
           include: {
             product: {
-              select: { name: true, image: true },
+              select: { name: true, image: true, isService: true },
             },
+          },
+        },
+        appointment: {
+          include: {
+            staff: { select: { name: true } },
           },
         },
       },
@@ -180,12 +258,15 @@ export async function getCustomerOrders(slug: string, phone: string) {
         totalAmount: o.totalAmount,
         status: o.status,
         orderType: o.orderType,
+        scheduledAt: o.scheduledAt ? o.scheduledAt.toISOString() : null,
         createdAt: o.createdAt.toISOString(),
+        staffName: o.appointment?.staff?.name || null,
         items: o.items.map((i) => ({
           id: i.id,
           name: i.product?.name || "Produto",
           quantity: i.quantity,
           price: i.price,
+          isService: i.product?.isService || false,
         })),
       })),
       storeWhatsApp: tenant.settings?.whatsappNumber || null,

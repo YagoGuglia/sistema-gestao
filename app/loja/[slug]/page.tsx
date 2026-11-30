@@ -32,6 +32,11 @@ export default async function StorefrontPage({ params }: { params: Promise<{ slu
         where: { isRawMaterial: false },
         orderBy: { name: 'asc' }
       },
+      staff: {
+        where: { isActive: true },
+        orderBy: { name: 'asc' },
+        select: { id: true, name: true, roleTitle: true }
+      },
       reviews: {
         where: { isPublished: true },
         include: { user: { select: { name: true } } },
@@ -107,6 +112,8 @@ export default async function StorefrontPage({ params }: { params: Promise<{ slu
         products={tenant.products} 
         settings={tenant.settings} 
         tenantId={tenant.id}
+        slug={resolvedParams.slug}
+        staff={tenant.staff}
         reviews={tenant.reviews}
       />
     </main>

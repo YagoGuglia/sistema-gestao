@@ -19,6 +19,8 @@ interface OrderData {
   totalAmount: number;
   status: string;
   orderType: string;
+  scheduledAt?: string | null;
+  staffName?: string | null;
   createdAt: string;
   items: OrderItem[];
 }
@@ -31,9 +33,9 @@ export function CustomerOrdersModal() {
   const [loading, setLoading] = useState(false);
 
   const fetchOrders = async () => {
-    if (!customer?.phone) return;
+    if (!customer?.id && !customer?.phone) return;
     setLoading(true);
-    const res = await getCustomerOrders(storeSlug, customer.phone);
+    const res = await getCustomerOrders(storeSlug, customer.phone || "", customer.id);
     setLoading(false);
     if (res && res.orders) {
       setOrders(res.orders as OrderData[]);
@@ -98,7 +100,7 @@ export function CustomerOrdersModal() {
               </div>
               <h4 className="font-bold text-gray-800 text-base mb-1">Nenhum pedido encontrado</h4>
               <p className="text-xs text-gray-500 max-w-xs mx-auto">
-                Você ainda não realizou pedidos nesta loja com o número {customer?.phone}.
+                Você ainda não realizou pedidos ou agendamentos nesta loja.
               </p>
             </div>
           ) : (
@@ -124,11 +126,26 @@ export function CustomerOrdersModal() {
                   <div className="flex items-center justify-between">
                     <div>
                       <span className="font-black text-gray-900 text-sm">Pedido #{shortId}</span>
-                      <div className="flex items-center gap-1.5 text-[11px] text-gray-400 mt-0.5">
+                      <div className="flex items-center gap-1.5 text-[11px] text-gray-400 mt-0.5 flex-wrap">
                         <Calendar className="w-3 h-3" />
                         <span>{formattedDate}</span>
                         <span>•</span>
                         <span>{order.orderType === "DELIVERY" ? "Entrega" : "Retirada"}</span>
+                        {order.scheduledAt && (
+                          <>
+                            <span>•</span>
+                            <span className="text-blue-600 font-bold">
+                              Agendado:{" "}
+                              {new Date(order.scheduledAt).toLocaleString("pt-BR", {
+                                day: "2-digit",
+                                month: "2-digit",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}
+                              {order.staffName ? ` (${order.staffName})` : ""}
+                            </span>
+                          </>
+                        )}
                       </div>
                     </div>
                     <span

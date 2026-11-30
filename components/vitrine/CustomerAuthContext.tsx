@@ -1,7 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
-import { customerLoginOrRegister, CustomerData } from "@/app/actions/customer-auth-actions";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import {
+  customerLoginOrRegister,
+  syncGoogleCustomerSession,
+  CustomerData,
+} from "@/app/actions/customer-auth-actions";
+import { createClient } from "@/lib/supabase/client";
 
 interface CustomerAuthContextType {
   customer: CustomerData | null;
@@ -14,7 +19,9 @@ interface CustomerAuthContextType {
     neighborhood?: string;
     city?: string;
   }) => Promise<{ success?: boolean; needName?: boolean; error?: string; message?: string }>;
-  logout: () => void;
+  loginWithGoogle: () => Promise<void>;
+  refreshSession: () => Promise<void>;
+  logout: () => Promise<void>;
   isLoginModalOpen: boolean;
   openLoginModal: (onSuccessCallback?: () => void) => void;
   closeLoginModal: () => void;
@@ -41,19 +48,44 @@ export function CustomerAuthProvider({
 
   const storageKey = `vitrinia_customer_${slug}`;
 
-  // Recupera cliente salvo no localStorage ao carregar a página
-  useEffect(() => {
+  const refreshSession = useCallback(async () => {
     try {
+      const { customer: googleCustomer } = await syncGoogleCustomerSession();
+      if (googleCustomer) {
+        setCustomer(googleCustomer);
+        localStorage.setItem(storageKey, JSON.stringify(googleCustomer));
+        return;
+      }
+
       const stored = localStorage.getItem(storageKey);
       if (stored) {
         setCustomer(JSON.parse(stored));
+      } else {
+        setCustomer(null);
       }
     } catch (e) {
-      console.error("Erro ao ler sessão do cliente:", e);
+      console.error("Erro ao sincronizar sessão do cliente:", e);
     } finally {
       setIsLoading(false);
     }
   }, [storageKey]);
+
+  useEffect(() => {
+    refreshSession();
+  }, [refreshSession]);
+
+  const loginWithGoogle = async () => {
+    const supabase = createClient();
+    const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(
+      `/loja/${slug}`
+    )}`;
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo,
+      },
+    });
+  };
 
   const login = async (data: {
     phone: string;
@@ -105,11 +137,15 @@ export function CustomerAuthProvider({
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
     setCustomer(null);
     try {
       localStorage.removeItem(storageKey);
-    } catch (e) {}
+      const supabase = createClient();
+      await supabase.auth.signOut();
+    } catch (e) {
+      console.error("Erro ao sair:", e);
+    }
   };
 
   const openLoginModal = (onSuccessCallback?: () => void) => {
@@ -134,6 +170,8 @@ export function CustomerAuthProvider({
         isLoggedIn: !!customer,
         isLoading,
         login,
+        loginWithGoogle,
+        refreshSession,
         logout,
         isLoginModalOpen,
         openLoginModal,
