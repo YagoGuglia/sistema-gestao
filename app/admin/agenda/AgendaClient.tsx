@@ -1,12 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import {
   Calendar as CalendarIcon,
   ChevronLeft,
   ChevronRight,
   Check,
   X,
+  Plus,
   Clock,
   User,
   Phone,
@@ -25,6 +27,12 @@ import {
   rejectAppointment,
 } from "@/app/actions/appointment-actions";
 import { Drawer } from "@/components/Drawer";
+import {
+  NewAppointmentModal,
+  type AgendaClientOption,
+  type AgendaServiceOption,
+  type AgendaStaffOption,
+} from "@/components/admin/NewAppointmentModal";
 
 interface Appointment {
   id: string;
@@ -51,6 +59,9 @@ interface Appointment {
 interface Props {
   appointments: Appointment[];
   cancellationHoursLimit: number;
+  clients?: AgendaClientOption[];
+  services?: AgendaServiceOption[];
+  staffList?: AgendaStaffOption[];
 }
 
 const MONTH_NAMES = [
@@ -60,7 +71,21 @@ const MONTH_NAMES = [
 
 const WEEK_DAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
-export function AgendaClient({ appointments, cancellationHoursLimit }: Props) {
+function toDateStr(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+export function AgendaClient({
+  appointments,
+  cancellationHoursLimit,
+  clients = [],
+  services = [],
+  staffList = [],
+}: Props) {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [selectedApt, setSelectedApt] = useState<Appointment | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -68,6 +93,17 @@ export function AgendaClient({ appointments, cancellationHoursLimit }: Props) {
   const [rejectModalOpen, setRejectModalOpen] = useState(false);
   const [rejectTargetId, setRejectTargetId] = useState<string | null>(null);
   const [rejectReasonInput, setRejectReasonInput] = useState("");
+
+  const todayStr = toDateStr(new Date());
+  const [newModalOpen, setNewModalOpen] = useState(false);
+  const [newModalDateStr, setNewModalDateStr] = useState(todayStr);
+
+  const openNewAppointmentModal = (date: Date) => {
+    const dStr = toDateStr(date);
+    if (dStr < todayStr) return; // Bloqueio rigoroso de datas retroativas
+    setNewModalDateStr(dStr);
+    setNewModalOpen(true);
+  };
 
   // Visualização: "month" | "week" | "day"
   const [viewMode, setViewMode] = useState<"month" | "week" | "day">("month");
@@ -372,21 +408,31 @@ export function AgendaClient({ appointments, cancellationHoursLimit }: Props) {
           </h2>
         </div>
 
-        {/* Lado Direito: Alternador de Visualização (Mês, Semana, Dia) */}
-        <div className="flex items-center bg-gray-100/80 p-1 rounded-2xl self-start md:self-auto">
-          {(["month", "week", "day"] as const).map((mode) => (
-            <button
-              key={mode}
-              onClick={() => setViewMode(mode)}
-              className={`px-4 py-1.5 rounded-xl text-xs font-bold transition capitalize ${
-                viewMode === mode
-                  ? "bg-white text-gray-900 shadow-sm"
-                  : "text-gray-500 hover:text-gray-800"
-              }`}
-            >
-              {mode === "month" ? "Mês" : mode === "week" ? "Semana" : "Dia"}
-            </button>
-          ))}
+        {/* Lado Direito: Novo Agendamento + Alternador de Visualização (Mês, Semana, Dia) */}
+        <div className="flex items-center gap-3 flex-wrap self-start md:self-auto">
+          <button
+            onClick={() => openNewAppointmentModal(new Date())}
+            className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm"
+          >
+            <Plus size={15} />
+            Novo Agendamento
+          </button>
+
+          <div className="flex items-center bg-gray-100/80 p-1 rounded-2xl">
+            {(["month", "week", "day"] as const).map((mode) => (
+              <button
+                key={mode}
+                onClick={() => setViewMode(mode)}
+                className={`px-4 py-1.5 rounded-xl text-xs font-bold transition capitalize ${
+                  viewMode === mode
+                    ? "bg-white text-gray-900 shadow-sm"
+                    : "text-gray-500 hover:text-gray-800"
+                }`}
+              >
+                {mode === "month" ? "Mês" : mode === "week" ? "Semana" : "Dia"}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -423,6 +469,8 @@ export function AgendaClient({ appointments, cancellationHoursLimit }: Props) {
               // Dias do mês
               for (let day = 1; day <= totalDays; day++) {
                 const cellDate = new Date(year, month, day);
+                const cellDateStr = toDateStr(cellDate);
+                const isPast = cellDateStr < todayStr;
                 const dayApts = getAppointmentsForDay(cellDate);
                 const isToday =
                   cellDate.getDate() === todayObj.getDate() &&
@@ -432,8 +480,14 @@ export function AgendaClient({ appointments, cancellationHoursLimit }: Props) {
                 cells.push(
                   <div
                     key={day}
-                    className={`min-h-[110px] border border-gray-100 p-2 rounded-2xl flex flex-col justify-between transition hover:border-gray-300 hover:shadow-xs ${
-                      isToday ? "bg-blue-50/20 border-blue-200" : "bg-white"
+                    onClick={!isPast ? () => openNewAppointmentModal(cellDate) : undefined}
+                    title={isPast ? "Data retroativa indisponível" : "Clique para lançar agendamento"}
+                    className={`min-h-[110px] border border-gray-100 p-2 rounded-2xl flex flex-col justify-between transition ${
+                      isPast
+                        ? "opacity-50 cursor-not-allowed bg-gray-50/70"
+                        : isToday
+                        ? "bg-blue-50/20 border-blue-200 cursor-pointer hover:border-blue-400 hover:shadow-xs"
+                        : "bg-white cursor-pointer hover:border-blue-300 hover:shadow-xs"
                     }`}
                   >
                     <div className="flex justify-between items-center mb-1">
@@ -444,11 +498,26 @@ export function AgendaClient({ appointments, cancellationHoursLimit }: Props) {
                       >
                         {day}
                       </span>
-                      {dayApts.length > 0 && (
-                        <span className="text-[10px] font-bold text-gray-400">
-                          {dayApts.length} {dayApts.length === 1 ? "horário" : "horários"}
-                        </span>
-                      )}
+                      <div className="flex items-center gap-1">
+                        {dayApts.length > 0 && (
+                          <span className="text-[10px] font-bold text-gray-400">
+                            {dayApts.length} {dayApts.length === 1 ? "horário" : "horários"}
+                          </span>
+                        )}
+                        {!isPast && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openNewAppointmentModal(cellDate);
+                            }}
+                            className="w-5 h-5 rounded-md bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white flex items-center justify-center transition"
+                            title="Agendar neste dia"
+                          >
+                            <Plus size={12} />
+                          </button>
+                        )}
+                      </div>
                     </div>
 
                     {/* Lista de chips de agendamentos no dia */}
@@ -465,7 +534,10 @@ export function AgendaClient({ appointments, cancellationHoursLimit }: Props) {
                         return (
                           <div
                             key={apt.id}
-                            onClick={() => openDetails(apt)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openDetails(apt);
+                            }}
                             className={`p-1.5 rounded-lg text-[11px] font-bold cursor-pointer truncate transition flex items-center gap-1 ${
                               isScheduled
                                 ? "bg-amber-100 text-amber-900 hover:bg-amber-200 border border-amber-300"
@@ -907,6 +979,17 @@ export function AgendaClient({ appointments, cancellationHoursLimit }: Props) {
           </div>
         )}
       </Drawer>
+
+      <NewAppointmentModal
+        isOpen={newModalOpen}
+        initialDateStr={newModalDateStr}
+        todayStr={todayStr}
+        clients={clients}
+        services={services}
+        staffList={staffList}
+        onClose={() => setNewModalOpen(false)}
+        onSuccess={() => router.refresh()}
+      />
     </div>
   );
 }

@@ -200,6 +200,7 @@ export async function updateGlobalSettings(formData: FormData) {
   const pixKey = formData.get("pixKey") as string || null;
   const whatsappNumber = formData.get("whatsappNumber") as string || null;
   const autoWhatsappEnabled = formData.get("autoWhatsappEnabled") === "on";
+  const autoPrintOnAccept = formData.get("autoPrintOnAccept") === "on";
   const notificationAudioInterval = parseInt(formData.get("notificationAudioInterval") as string) || 0;
   const whatsappTemplates = formData.get("whatsappTemplates") as string || null;
 
@@ -235,6 +236,7 @@ export async function updateGlobalSettings(formData: FormData) {
     pixKey,
     whatsappNumber,
     autoWhatsappEnabled,
+    autoPrintOnAccept,
     notificationAudioInterval,
     whatsappTemplates,
   };
@@ -254,6 +256,7 @@ export async function updateGlobalSettings(formData: FormData) {
   });
 
   revalidatePath("/admin/config");
+  revalidatePath("/admin/pedidos");
   revalidatePath("/admin/pedidos/novo");
   revalidatePath("/admin/empresa");
   revalidatePath("/admin");

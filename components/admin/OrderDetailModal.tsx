@@ -72,6 +72,7 @@ interface OrderDetailModalProps {
   order: OrderModalData;
   onClose: () => void;
   onOrderUpdated?: (newStatus: string) => void;
+  autoPrintOnAccept?: boolean;
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -120,7 +121,7 @@ function formatFullAddress(order: OrderModalData): string | null {
   return null;
 }
 
-export function OrderDetailModal({ order, onClose, onOrderUpdated }: OrderDetailModalProps) {
+export function OrderDetailModal({ order, onClose, onOrderUpdated, autoPrintOnAccept = false }: OrderDetailModalProps) {
   const [isPending, startTransition] = useTransition();
   const [showCancelSection, setShowCancelSection] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
@@ -140,6 +141,9 @@ export function OrderDetailModal({ order, onClose, onOrderUpdated }: OrderDetail
       if (!result.error) {
         setLocalStatus("PREPARING");
         onOrderUpdated?.("PREPARING");
+        if (autoPrintOnAccept) {
+          window.open(`/recibo/${order.id}/termica?autoprint=1`, "_blank");
+        }
       }
     });
   };
@@ -517,7 +521,7 @@ export function OrderDetailModal({ order, onClose, onOrderUpdated }: OrderDetail
               className="flex items-center justify-center gap-1.5 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-bold transition"
             >
               <Printer size={13} />
-              Cupom 58mm
+              Imprimir
             </Link>
             <Link
               href={`/recibo/${order.id}`}

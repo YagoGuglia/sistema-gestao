@@ -143,6 +143,28 @@ export async function createManualOrder(data: {
   }
 }
 
+function mapOrderStatusToAppointmentStatus(orderStatus: string): "CONFIRMED" | "COMPLETED" | "CANCELED" | "SCHEDULED" | null {
+  switch (orderStatus) {
+    case "PENDING":
+    case "RECEIVED":
+      return "SCHEDULED";
+    case "CONFIRMED":
+    case "PREPARING":
+    case "READY_FOR_PICKUP":
+    case "IN_TRANSIT":
+      return "CONFIRMED";
+    case "COMPLETED":
+    case "DONE":
+      return "COMPLETED";
+    case "CANCELED":
+    case "CANCELLED":
+    case "REFUNDED":
+      return "CANCELED";
+    default:
+      return null;
+  }
+}
+
 export async function acceptOrder(orderId: string): Promise<{ success?: boolean; error?: string }> {
   try {
     const tenantId = await requireTenant();
@@ -151,11 +173,18 @@ export async function acceptOrder(orderId: string): Promise<{ success?: boolean;
     if (order.status !== "PENDING" && (order.status as string) !== "RECEIVED") {
       return { error: "Pedido não está mais pendente." };
     }
-    await prisma.order.update({
-      where: { id: orderId },
-      data: { status: "PREPARING" as any },
+    await prisma.$transaction(async (tx) => {
+      await tx.order.update({
+        where: { id: orderId },
+        data: { status: "PREPARING" as any },
+      });
+      await tx.appointment.updateMany({
+        where: { orderId, tenantId },
+        data: { status: "CONFIRMED" },
+      });
     });
     revalidatePath("/admin/pedidos");
+    revalidatePath("/admin/agenda");
     return { success: true };
   } catch (error: any) {
     console.error("Erro ao aceitar pedido:", error);
@@ -209,6 +238,10 @@ export async function rejectOrder(orderId: string): Promise<{ success?: boolean;
             : `[RECUSADO PELO LOJISTA]${refundStatusNote}`,
         },
       });
+      await tx.appointment.updateMany({
+        where: { orderId, tenantId },
+        data: { status: "CANCELED", notes: "Recusado pelo lojista" },
+      });
       // Restaurar estoque
       for (const item of order.items) {
         await tx.product.update({
@@ -228,6 +261,7 @@ export async function rejectOrder(orderId: string): Promise<{ success?: boolean;
     });
 
     revalidatePath("/admin/pedidos");
+    revalidatePath("/admin/agenda");
     revalidatePath("/admin/produtos");
     revalidatePath("/admin/financeiro");
     return { success: true, refunded: finalStatus === "REFUNDED" };
@@ -249,11 +283,22 @@ export async function updateOrderStatus(orderId: string, status: string) {
     }
 
     const normalizedStatus = status === "RECEIVED" ? "PENDING" : status === "DONE" ? "COMPLETED" : status;
-    await prisma.order.update({
-      where: { id: orderId },
-      data: { status: normalizedStatus as any }
+    const mappedAppointmentStatus = mapOrderStatusToAppointmentStatus(normalizedStatus);
+
+    await prisma.$transaction(async (tx) => {
+      await tx.order.update({
+        where: { id: orderId },
+        data: { status: normalizedStatus as any },
+      });
+      if (mappedAppointmentStatus) {
+        await tx.appointment.updateMany({
+          where: { orderId, tenantId },
+          data: { status: mappedAppointmentStatus },
+        });
+      }
     });
     revalidatePath("/admin/pedidos");
+    revalidatePath("/admin/agenda");
     return { success: true };
   } catch (error) {
     console.error("Erro ao atualizar status:", error);
@@ -326,6 +371,15 @@ export async function cancelOrder(orderId: string, justification: string) {
         }
       });
 
+      await tx.appointment.updateMany({
+        where: { orderId, tenantId },
+        data: { status: "CANCELED", notes: "Recusado pelo lojista" },
+      });
+      await tx.appointment.updateMany({
+        where: { orderId, tenantId },
+        data: { status: "CANCELED", notes: `Cancelado: ${justification}` },
+      });
+
       // Restaurar estoque de cada item
       for (const item of order.items) {
         await tx.product.update({
@@ -345,6 +399,7 @@ export async function cancelOrder(orderId: string, justification: string) {
     });
 
     revalidatePath("/admin/pedidos");
+    revalidatePath("/admin/agenda");
     revalidatePath("/admin/produtos");
     revalidatePath("/admin/financeiro");
     revalidatePath("/");

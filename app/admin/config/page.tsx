@@ -15,6 +15,7 @@ import {
   Shield,
   Bell,
   Volume2,
+  Printer,
 } from "lucide-react";
 
 export default async function ConfigPage() {
@@ -89,6 +90,33 @@ export default async function ConfigPage() {
                   </label>
                 ))}
               </div>
+            </div>
+
+            {/* Switch: Imprimir automaticamente ao aceitar pedido */}
+            <div className="flex items-center justify-between gap-4 p-4 rounded-2xl border border-gray-100 bg-gray-50/70">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
+                  <Printer size={18} />
+                </div>
+                <div>
+                  <label htmlFor="autoPrintOnAccept" className="text-sm font-bold text-gray-800 cursor-pointer block">
+                    Imprimir automaticamente ao aceitar pedido
+                  </label>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    Ao aceitar ou confirmar um pedido pendente, abre automaticamente a impressão do recibo térmico POS58.
+                  </p>
+                </div>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                <input
+                  id="autoPrintOnAccept"
+                  type="checkbox"
+                  name="autoPrintOnAccept"
+                  defaultChecked={Boolean((settings as any).autoPrintOnAccept)}
+                  className="sr-only peer"
+                />
+                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600" />
+              </label>
             </div>
           </div>
         </section>

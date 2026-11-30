@@ -280,9 +280,10 @@ model GlobalSettings {
   whatsappNumber      String?
   autoWhatsappEnabled Boolean @default(true)
 
-  // Alertas Sonoros de Novos Pedidos
+  // Alertas Sonoros de Novos Pedidos e Impressão
   // 0 = tocar 1x | 10 = repetir a cada 10s | 30 = a cada 30s | 60 = a cada 1min
-  notificationAudioInterval Int @default(0)
+  notificationAudioInterval Int     @default(0)
+  autoPrintOnAccept         Boolean @default(false)
 
   // Templates de mensagens WhatsApp (JSON)
   // Keys: orderConfirmed, orderPreparing, orderReady, orderDelivery, orderCancelled,

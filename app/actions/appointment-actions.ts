@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireTenant } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { getAvailableSlotsForDate } from "@/lib/scheduling";
+import { z } from "zod";
 
 export async function getAppointments() {
   const tenantId = await requireTenant();
@@ -127,11 +128,29 @@ export async function rejectAppointment(id: string, reason?: string) {
 export async function updateAppointmentStatus(id: string, status: string, notes?: string) {
   const tenantId = await requireTenant();
   try {
-    await prisma.appointment.update({
-      where: { id, tenantId },
-      data: { status: status as any, notes },
+    const orderStatusMap: Record<string, string> = {
+      SCHEDULED: "PENDING",
+      CONFIRMED: "PREPARING",
+      IN_PROGRESS: "PREPARING",
+      COMPLETED: "COMPLETED",
+      CANCELED: "CANCELED",
+    };
+
+    await prisma.$transaction(async (tx) => {
+      const apt = await tx.appointment.update({
+        where: { id, tenantId },
+        data: { status: status as any, notes },
+      });
+      if (apt.orderId && orderStatusMap[status]) {
+        await tx.order.updateMany({
+          where: { id: apt.orderId, tenantId },
+          data: { status: orderStatusMap[status] as any },
+        });
+      }
     });
+
     revalidatePath("/admin/agenda");
+    revalidatePath("/admin/pedidos");
     return { success: true };
   } catch (error) {
     console.error(error);
@@ -156,39 +175,187 @@ export async function cancelAppointment(id: string, reason: string) {
     const diffHours = (appointment.startTime.getTime() - now.getTime()) / (1000 * 60 * 60);
 
     let willRefund = false;
+    let nextOrderStatus: "CANCELED" | "REFUNDED" = "CANCELED";
+    let orderObservation = `[CANCELADO NA AGENDA] ${reason}`;
 
     // Se o cliente pagou sinal e cancelou dentro do prazo, nós estornamos
     if (appointment.order && appointment.order.depositAmount > 0) {
       if (diffHours >= limitHours) {
         willRefund = true;
-        // TODO: Chamar API do Gateway (Mercado Pago/Asaas) passando appointment.order.pixPaymentId para estorno automático
+        nextOrderStatus = "REFUNDED";
+        orderObservation = `Cancelado e Estornado: ${reason}`;
         console.log("ESTORNO AUTOMÁTICO INICIADO PARA PIX ID:", appointment.order.pixPaymentId);
-
-        await prisma.order.update({
-          where: { id: appointment.order.id },
-          data: { status: "REFUNDED", observation: `Cancelado e Estornado: ${reason}` },
-        });
       } else {
-        // Fora do prazo: retém o sinal
-        await prisma.order.update({
-          where: { id: appointment.order.id },
-          data: { observation: `Cancelamento tardio (Sem estorno). Motivo: ${reason}` },
-        });
+        orderObservation = `Cancelamento tardio (Sem estorno). Motivo: ${reason}`;
       }
     }
 
-    await prisma.appointment.update({
-      where: { id },
-      data: {
-        status: "CANCELED",
-        notes: `Cancelado: ${reason} ${willRefund ? "(Estornado)" : "(Sem Estorno)"}`,
-      },
+    await prisma.$transaction(async (tx) => {
+      if (appointment.orderId) {
+        await tx.order.updateMany({
+          where: { id: appointment.orderId, tenantId },
+          data: {
+            status: nextOrderStatus,
+            observation: orderObservation,
+          },
+        });
+      }
+
+      await tx.appointment.update({
+        where: { id, tenantId },
+        data: {
+          status: "CANCELED",
+          notes: `Cancelado: ${reason} ${willRefund ? "(Estornado)" : "(Sem Estorno)"}`,
+        },
+      });
     });
 
     revalidatePath("/admin/agenda");
+    revalidatePath("/admin/pedidos");
     return { success: true, refunded: willRefund };
   } catch (error) {
     console.error(error);
     return { error: "Erro ao cancelar agendamento." };
+  }
+}
+
+export async function getAdminAvailableSlots(dateStr: string, durationMin: number) {
+  try {
+    const tenantId = await requireTenant();
+    return await getAvailableSlotsForDate({
+      tenantId,
+      dateStr,
+      durationMin,
+    });
+  } catch (error) {
+    console.error("Erro ao buscar horários disponíveis (admin):", error);
+    return { error: "Falha ao calcular horários disponíveis.", availableSlots: [] };
+  }
+}
+
+const CreateAgendaAppointmentSchema = z.object({
+  dateStr: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida."),
+  timeStr: z.string().regex(/^\d{2}:\d{2}$/, "Horário inválido."),
+  serviceId: z.string().min(1, "Selecione um serviço."),
+  staffId: z.string().optional().nullable(),
+  clientId: z.string().optional().nullable(),
+  newClientName: z.string().optional().nullable(),
+  newClientPhone: z.string().optional().nullable(),
+  paymentMethod: z.enum(["PIX", "MONEY", "CARD_DEBIT", "CARD_CREDIT"]).default("PIX"),
+  notes: z.string().max(500).optional().nullable(),
+});
+
+export async function createAgendaAppointment(rawInput: z.infer<typeof CreateAgendaAppointmentSchema>) {
+  try {
+    const tenantId = await requireTenant();
+    const parsed = CreateAgendaAppointmentSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      return { error: parsed.error.issues[0]?.message || "Dados inválidos." };
+    }
+
+    const data = parsed.data;
+
+    // Constrói data/hora no fuso de Brasília (-03:00) e valida bloqueio retroativo
+    const startTime = new Date(`${data.dateStr}T${data.timeStr}:00-03:00`);
+    if (Number.isNaN(startTime.getTime())) {
+      return { error: "Data ou horário inválido." };
+    }
+
+    const now = new Date();
+    if (startTime.getTime() < now.getTime() - 60_000) {
+      return { error: "Não é possível criar agendamentos em datas ou horários retroativos." };
+    }
+
+    const service = await prisma.product.findFirst({
+      where: { id: data.serviceId, tenantId, isRawMaterial: false },
+      select: { id: true, name: true, price: true, durationMin: true, costPrice: true },
+    });
+
+    if (!service) {
+      return { error: "Serviço não encontrado ou inativo." };
+    }
+
+    let userId = data.clientId?.trim() || "";
+
+    if (!userId) {
+      const name = data.newClientName?.trim();
+      const phone = data.newClientPhone?.replace(/\D/g, "");
+      if (!name || !phone || phone.length < 10) {
+        return { error: "Selecione um cliente ou informe nome e WhatsApp válidos." };
+      }
+
+      const existingOrNew = await prisma.user.upsert({
+        where: { tenantId_phone: { tenantId, phone } },
+        update: { name },
+        create: {
+          tenantId,
+          name,
+          phone,
+          role: "CUSTOMER",
+        },
+        select: { id: true },
+      });
+      userId = existingOrNew.id;
+    } else {
+      const clientExists = await prisma.user.findFirst({
+        where: { id: userId, tenantId },
+        select: { id: true },
+      });
+      if (!clientExists) {
+        return { error: "Cliente selecionado não pertence a esta loja." };
+      }
+    }
+
+    const durationMin = service.durationMin || 30;
+    const endTime = new Date(startTime.getTime() + durationMin * 60_000);
+
+    await prisma.$transaction(async (tx) => {
+      const order = await tx.order.create({
+        data: {
+          tenantId,
+          userId,
+          totalAmount: service.price,
+          depositAmount: 0,
+          paymentMethod: data.paymentMethod as any,
+          paymentTiming: "ON_SITE",
+          status: "CONFIRMED",
+          isManual: true,
+          orderType: "RETIRADA",
+          scheduledAt: startTime,
+          deliveryFee: 0,
+          observation: data.notes?.trim() || null,
+          items: {
+            create: {
+              productId: service.id,
+              quantity: 1,
+              price: service.price,
+              costPrice: service.costPrice || 0,
+              observation: data.notes?.trim() || null,
+            },
+          },
+        },
+      });
+
+      await tx.appointment.create({
+        data: {
+          tenantId,
+          userId,
+          orderId: order.id,
+          staffId: data.staffId || null,
+          startTime,
+          endTime,
+          status: "CONFIRMED",
+          notes: data.notes?.trim() || null,
+        },
+      });
+    });
+
+    revalidatePath("/admin/agenda");
+    revalidatePath("/admin/pedidos");
+    revalidatePath("/admin/clientes");
+    return { success: true };
+  } catch (error: any) {
+    console.error("Erro ao criar agendamento na agenda:", error);
+    return { error: error?.message || "Falha ao salvar agendamento." };
   }
 }

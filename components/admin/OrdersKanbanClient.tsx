@@ -73,6 +73,7 @@ export interface OrderData {
 interface OrdersKanbanClientProps {
   initialOrders: OrderData[];
   audioIntervalSeconds: number;
+  autoPrintOnAccept?: boolean;
 }
 
 type TabKey = "ALL" | "DELIVERY" | "RETIRADA" | "SCHEDULED";
@@ -82,6 +83,7 @@ const FINAL_STATUSES = new Set(["COMPLETED", "DONE", "CANCELED", "CANCELLED", "R
 export function OrdersKanbanClient({
   initialOrders,
   audioIntervalSeconds = 0,
+  autoPrintOnAccept = false,
 }: OrdersKanbanClientProps) {
   const [audioEnabled, setAudioEnabled] = useState(true);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -148,6 +150,8 @@ export function OrdersKanbanClient({
     setProcessingId(null);
     if (res?.error) {
       alert(res.error);
+    } else if (autoPrintOnAccept) {
+      window.open(`/recibo/${orderId}/termica?autoprint=1`, "_blank");
     }
   };
 
@@ -478,15 +482,15 @@ export function OrdersKanbanClient({
                     </p>
                   </div>
 
-                  {/* Cupom 58mm */}
+                  {/* Imprimir */}
                   <Link
                     href={`/recibo/${order.id}/termica`}
                     target="_blank"
                     className="flex items-center gap-1 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold px-2.5 py-1.5 rounded-lg transition border border-gray-200"
-                    title="Imprimir Cupom Térmico 58mm"
+                    title="Imprimir Recibo Térmico POS58"
                   >
                     <Printer className="w-3.5 h-3.5" />
-                    <span className="hidden xl:inline">58mm</span>
+                    <span className="hidden xl:inline">Imprimir</span>
                   </Link>
 
                   {/* Fluxo Inteligente de 1 Clique */}
@@ -597,6 +601,7 @@ export function OrdersKanbanClient({
       {selectedOrder && (
         <OrderDetailModal
           order={selectedOrder as OrderModalData}
+          autoPrintOnAccept={autoPrintOnAccept}
           onClose={() => setSelectedOrderId(null)}
           onOrderUpdated={(newStatus) => {
             handleLocalStatusUpdate(selectedOrder.id, newStatus);
