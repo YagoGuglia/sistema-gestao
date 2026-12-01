@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { notifyOrderStatusViaWhatsApp } from "@/lib/whatsapp-cloud";
 
 export async function POST(
   req: NextRequest,
@@ -102,6 +103,12 @@ export async function POST(
           });
         }
       });
+
+      try {
+        await notifyOrderStatusViaWhatsApp(order.id, "CONFIRMED", order.tenantId);
+      } catch (e) {
+        console.error("[Webhook Pagamento] Erro notificação WhatsApp:", e);
+      }
     }
 
     return NextResponse.json({ success: true, orderId: order.id });

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { requireTenant } from "@/lib/supabase/server";
 import { executeGatewayRefund, GatewayProvider } from "@/lib/gateways/refund";
+import { notifyOrderStatusViaWhatsApp } from "@/lib/whatsapp-cloud";
 import { z } from "zod";
 
 interface OrderItemInput {
@@ -184,6 +185,13 @@ export async function acceptOrder(orderId: string): Promise<{ success?: boolean;
         data: { status: "CONFIRMED" },
       });
     });
+
+    try {
+      await notifyOrderStatusViaWhatsApp(orderId, "PREPARING", tenantId);
+    } catch (e) {
+      console.error("[acceptOrder] Erro notificação WhatsApp:", e);
+    }
+
     revalidatePath("/admin/pedidos");
     revalidatePath("/admin/agenda");
     return { success: true };
@@ -261,6 +269,12 @@ export async function rejectOrder(orderId: string): Promise<{ success?: boolean;
       }
     });
 
+    try {
+      await notifyOrderStatusViaWhatsApp(orderId, finalStatus, tenantId);
+    } catch (e) {
+      console.error("[rejectOrder] Erro notificação WhatsApp:", e);
+    }
+
     revalidatePath("/admin/pedidos");
     revalidatePath("/admin/agenda");
     revalidatePath("/admin/produtos");
@@ -298,6 +312,13 @@ export async function updateOrderStatus(orderId: string, status: string) {
         });
       }
     });
+
+    try {
+      await notifyOrderStatusViaWhatsApp(orderId, normalizedStatus, tenantId);
+    } catch (e) {
+      console.error("[updateOrderStatus] Erro notificação WhatsApp:", e);
+    }
+
     revalidatePath("/admin/pedidos");
     revalidatePath("/admin/agenda");
     return { success: true };
@@ -398,6 +419,12 @@ export async function cancelOrder(orderId: string, justification: string) {
         });
       }
     });
+
+    try {
+      await notifyOrderStatusViaWhatsApp(orderId, finalStatus, tenantId);
+    } catch (e) {
+      console.error("[cancelOrder] Erro notificação WhatsApp:", e);
+    }
 
     revalidatePath("/admin/pedidos");
     revalidatePath("/admin/agenda");

@@ -113,7 +113,21 @@ export default async function StorefrontPage({ params }: { params: Promise<{ slu
 
       <StorefrontClient 
         products={tenant.products} 
-        settings={tenant.settings} 
+        settings={
+          tenant.settings
+            ? {
+                companyName: tenant.settings.companyName,
+                primaryColor: tenant.settings.primaryColor,
+                promoBannerUrl: tenant.settings.promoBannerUrl,
+                defaultDeliveryFee: tenant.settings.defaultDeliveryFee,
+                pixKey: tenant.settings.pixKey,
+                whatsappNumber: tenant.settings.whatsappNumber,
+                isStoreOpen: tenant.settings.isStoreOpen,
+                businessType: tenant.settings.businessType,
+                defaultSchedulingEnabled: tenant.settings.defaultSchedulingEnabled,
+              }
+            : null
+        } 
         tenantId={tenant.id}
         slug={resolvedParams.slug}
         staff={tenant.staff}

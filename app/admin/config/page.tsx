@@ -1,4 +1,5 @@
 import { getGlobalSettings, updateGlobalSettings } from "@/app/actions/settings-actions";
+import { prisma } from "@/lib/prisma";
 import { OperatingHoursConfig } from "@/components/admin/OperatingHoursConfig";
 import { SchedulingConfig } from "@/components/admin/SchedulingConfig";
 import { WhatsAppTemplateEditor } from "@/components/admin/WhatsAppTemplateEditor";
@@ -20,6 +21,11 @@ import {
 
 export default async function ConfigPage() {
   const settings = await getGlobalSettings();
+  const tenant = await prisma.tenant.findUnique({
+    where: { id: settings.tenantId },
+    select: { plan: true },
+  });
+  const isPro = tenant?.plan === "PRO";
 
   return (
     <div className="max-w-5xl mx-auto space-y-8 pb-20">
@@ -285,6 +291,78 @@ export default async function ConfigPage() {
                 />
                 <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-green-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500" />
               </label>
+            </div>
+
+            {/* ── WHATSAPP CLOUD API (PRO) ── */}
+            <div className="pt-5 border-t border-gray-100 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-gray-800">
+                      WhatsApp Cloud API (Automação Oficial Meta)
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-purple-100 text-vitrinia-purple border border-purple-200">
+                      PRO
+                    </span>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    Responde automaticamente pedidos (#CODIGO), envia mudanças de status e renova a janela de 24h.
+                  </p>
+                </div>
+
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="whatsappCloudEnabled"
+                    defaultChecked={Boolean(settings.whatsappCloudEnabled)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-vitrinia-purple rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-vitrinia-purple" />
+                </label>
+              </div>
+
+              {!isPro && (
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 font-medium">
+                  Recurso exclusivo do <strong>Plano PRO</strong>. Suas credenciais ficam salvas, mas o disparo automático só é ativado após o upgrade.
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-gray-700">Phone Number ID (Meta)</label>
+                  <input
+                    type="text"
+                    name="whatsappPhoneNumberId"
+                    defaultValue={settings.whatsappPhoneNumberId || ""}
+                    placeholder="Ex: 109876543210987"
+                    className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-300 outline-none transition text-sm"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-gray-700">Verify Token (Webhook)</label>
+                  <input
+                    type="text"
+                    name="whatsappVerifyToken"
+                    defaultValue={settings.whatsappVerifyToken || ""}
+                    placeholder="Token secreto para validação da Meta"
+                    className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-300 outline-none transition text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-gray-700">Access Token (Meta Graph API)</label>
+                <input
+                  type="password"
+                  name="whatsappAccessToken"
+                  defaultValue={settings.whatsappAccessToken || ""}
+                  placeholder="EAA..."
+                  className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-300 outline-none transition text-sm"
+                />
+                <p className="text-[11px] text-gray-400">
+                  Webhook URL para configurar no Meta for Developers: <code className="bg-gray-100 px-1.5 py-0.5 rounded text-gray-700">/api/webhooks/whatsapp</code>
+                </p>
+              </div>
             </div>
           </div>
         </section>

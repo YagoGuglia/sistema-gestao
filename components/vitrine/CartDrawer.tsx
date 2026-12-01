@@ -21,11 +21,12 @@ import {
   Loader2,
   Search,
   Phone,
+  MessageCircle,
 } from "lucide-react";
 import { useCart } from "./CartContext";
 import { useCustomerAuth } from "./CustomerAuthContext";
 import { createStoreOrder } from "@/app/actions/checkout-actions";
-import { formatPhoneDisplay } from "@/lib/whatsapp";
+import { buildOrderTrackingMessage, createWhatsAppLink, formatPhoneDisplay } from "@/lib/whatsapp";
 
 interface CartDrawerProps {
   slug: string;
@@ -34,6 +35,7 @@ interface CartDrawerProps {
     defaultDeliveryFee?: number | null;
     pixKey?: string | null;
     companyName?: string | null;
+    whatsappNumber?: string | null;
   } | null;
 }
 
@@ -363,6 +365,23 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
             )}
 
             <div className="w-full space-y-2.5 pt-2">
+              {settings?.whatsappNumber && (
+                <a
+                  href={createWhatsAppLink(
+                    settings.whatsappNumber,
+                    buildOrderTrackingMessage(
+                      settings.companyName || "Loja",
+                      confirmedOrder.orderId.slice(-6).toUpperCase()
+                    )
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Acompanhar por WhatsApp</span>
+                </a>
+              )}
               <button
                 type="button"
                 onClick={() => {

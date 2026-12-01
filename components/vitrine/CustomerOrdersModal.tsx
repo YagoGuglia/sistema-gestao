@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useCustomerAuth } from "./CustomerAuthContext";
 import { getCustomerOrders } from "@/app/actions/customer-auth-actions";
 import { X, Package, MessageCircle, ExternalLink, Calendar, RefreshCw } from "lucide-react";
-import { createWhatsAppLink, getOrderStatusLabel } from "@/lib/whatsapp";
+import { buildOrderTrackingMessage, createWhatsAppLink, getOrderStatusLabel } from "@/lib/whatsapp";
 import Link from "next/link";
 
 interface OrderItem {
@@ -115,7 +115,7 @@ export function CustomerOrdersModal() {
               const shortId = order.id.slice(-6).toUpperCase();
 
               // Mensagem para acompanhamento no WhatsApp
-              const whatsappMessage = `Olá ${storeName}! 👋\n\nGostaria de acompanhar o andamento do meu pedido *#${shortId}* (Total: R$ ${order.totalAmount.toFixed(2)}) realizado em ${formattedDate}.\n\nPoderia me informar o status? Obrigado!`;
+              const whatsappMessage = buildOrderTrackingMessage(storeName, shortId);
               const trackingUrl = storeWhatsApp ? createWhatsAppLink(storeWhatsApp, whatsappMessage) : null;
 
               return (

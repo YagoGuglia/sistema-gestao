@@ -280,6 +280,12 @@ model GlobalSettings {
   whatsappNumber      String?
   autoWhatsappEnabled Boolean @default(true)
 
+  // WhatsApp Cloud API (Plano PRO)
+  whatsappCloudEnabled  Boolean @default(false)
+  whatsappPhoneNumberId String?
+  whatsappAccessToken   String?
+  whatsappVerifyToken   String?
+
   // Alertas Sonoros de Novos Pedidos e Impressão
   // 0 = tocar 1x | 10 = repetir a cada 10s | 30 = a cada 30s | 60 = a cada 1min
   notificationAudioInterval Int     @default(0)
@@ -350,6 +356,12 @@ model Order {
   scheduledAt  DateTime?
   deliveryFee  Float     @default(0)
   observation  String?
+
+  // Controle de atendimento e janela 24h WhatsApp Cloud API
+  whatsappOptIn            Boolean   @default(false)
+  whatsappSessionExpiresAt DateTime?
+  whatsappRenewalSent      Boolean   @default(false)
+  whatsappPhone            String?
 
   items       OrderItem[]
   appointment Appointment?

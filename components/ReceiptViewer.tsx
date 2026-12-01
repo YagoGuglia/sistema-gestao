@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Download, Share2, Link as LinkIcon, Check, MessageCircle, ArrowLeft, Store, Printer } from "lucide-react";
-import { createWhatsAppLink, getOrderStatusLabel } from "@/lib/whatsapp";
+import { buildOrderTrackingMessage, createWhatsAppLink, getOrderStatusLabel } from "@/lib/whatsapp";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
@@ -45,14 +45,7 @@ export function ReceiptViewer({
   const statusInfo = getOrderStatusLabel(status);
 
   // Mensagem para acompanhamento no WhatsApp
-  const formattedTotal = totalAmount ? ` no valor de *R$ ${totalAmount.toFixed(2).replace('.', ',')}*` : "";
-  const whatsappMessage = `Olá *${storeName}*! 👋
-
-Acabei de fazer o pedido *#${shortCode}*${formattedTotal}.
-
-Gostaria de acompanhar o andamento por aqui! 😊
-
-📄 *Comprovante:* ${getImageUrlAbsolute()}`;
+  const whatsappMessage = buildOrderTrackingMessage(storeName, shortCode);
   const whatsappUrl = storeWhatsApp ? createWhatsAppLink(storeWhatsApp, whatsappMessage) : null;
 
   const handleDownload = async () => {

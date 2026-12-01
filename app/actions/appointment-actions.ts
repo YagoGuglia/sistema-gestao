@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireTenant } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { getAvailableSlotsForDate } from "@/lib/scheduling";
+import { notifyOrderStatusViaWhatsApp } from "@/lib/whatsapp-cloud";
 import { z } from "zod";
 
 export async function getAppointments() {
@@ -78,6 +79,11 @@ export async function acceptAppointment(id: string) {
         where: { id: apt.orderId },
         data: { status: "PREPARING" },
       });
+      try {
+        await notifyOrderStatusViaWhatsApp(apt.orderId, "PREPARING", tenantId);
+      } catch (e) {
+        console.error("[acceptAppointment] Erro notificação WhatsApp:", e);
+      }
     }
 
     revalidatePath("/admin/agenda");
@@ -114,6 +120,11 @@ export async function rejectAppointment(id: string, reason?: string) {
           observation: `[RECUSADO] ${justification}`,
         },
       });
+      try {
+        await notifyOrderStatusViaWhatsApp(apt.orderId, "CANCELED", tenantId);
+      } catch (e) {
+        console.error("[rejectAppointment] Erro notificação WhatsApp:", e);
+      }
     }
 
     revalidatePath("/admin/agenda");
@@ -136,7 +147,7 @@ export async function updateAppointmentStatus(id: string, status: string, notes?
       CANCELED: "CANCELED",
     };
 
-    await prisma.$transaction(async (tx) => {
+    const updatedApt = await prisma.$transaction(async (tx) => {
       const apt = await tx.appointment.update({
         where: { id, tenantId },
         data: { status: status as any, notes },
@@ -147,7 +158,16 @@ export async function updateAppointmentStatus(id: string, status: string, notes?
           data: { status: orderStatusMap[status] as any },
         });
       }
+      return apt;
     });
+
+    if (updatedApt.orderId && orderStatusMap[status]) {
+      try {
+        await notifyOrderStatusViaWhatsApp(updatedApt.orderId, orderStatusMap[status], tenantId);
+      } catch (e) {
+        console.error("[updateAppointmentStatus] Erro notificação WhatsApp:", e);
+      }
+    }
 
     revalidatePath("/admin/agenda");
     revalidatePath("/admin/pedidos");
@@ -209,6 +229,14 @@ export async function cancelAppointment(id: string, reason: string) {
         },
       });
     });
+
+    if (appointment.orderId) {
+      try {
+        await notifyOrderStatusViaWhatsApp(appointment.orderId, nextOrderStatus, tenantId);
+      } catch (e) {
+        console.error("[cancelAppointment] Erro notificação WhatsApp:", e);
+      }
+    }
 
     revalidatePath("/admin/agenda");
     revalidatePath("/admin/pedidos");

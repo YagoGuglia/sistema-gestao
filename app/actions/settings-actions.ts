@@ -200,6 +200,10 @@ export async function updateGlobalSettings(formData: FormData) {
   const pixKey = formData.get("pixKey") as string || null;
   const whatsappNumber = formData.get("whatsappNumber") as string || null;
   const autoWhatsappEnabled = formData.get("autoWhatsappEnabled") === "on";
+  const whatsappCloudEnabled = formData.get("whatsappCloudEnabled") === "on";
+  const whatsappPhoneNumberId = (formData.get("whatsappPhoneNumberId") as string)?.trim() || null;
+  const whatsappAccessToken = (formData.get("whatsappAccessToken") as string)?.trim() || null;
+  const whatsappVerifyToken = (formData.get("whatsappVerifyToken") as string)?.trim() || null;
   const autoPrintOnAccept = formData.get("autoPrintOnAccept") === "on";
   const notificationAudioInterval = parseInt(formData.get("notificationAudioInterval") as string) || 0;
   const whatsappTemplates = formData.get("whatsappTemplates") as string || null;
@@ -236,6 +240,10 @@ export async function updateGlobalSettings(formData: FormData) {
     pixKey,
     whatsappNumber,
     autoWhatsappEnabled,
+    whatsappCloudEnabled,
+    whatsappPhoneNumberId,
+    whatsappAccessToken,
+    whatsappVerifyToken,
     autoPrintOnAccept,
     notificationAudioInterval,
     whatsappTemplates,

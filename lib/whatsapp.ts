@@ -31,23 +31,35 @@ export function createWhatsAppLink(phone: string, message: string): string {
   return `https://wa.me/${fullNumber}?text=${encodedText}`;
 }
 
+export function buildOrderTrackingMessage(storeName: string, orderCode: string): string {
+  const cleanStore = storeName?.trim() || "Loja";
+  const cleanCode = orderCode.replace(/^#/, "").trim().toUpperCase();
+  return `Olá ${cleanStore}! Gostaria de acompanhar meu pedido #${cleanCode}.`;
+}
+
 export function getOrderStatusLabel(status: string): { label: string; color: string } {
   switch (status?.toUpperCase()) {
     case "PENDING":
     case "RECEIVED":
       return { label: "Recebido", color: "bg-amber-100 text-amber-800 border-amber-200" };
+    case "CONFIRMED":
+      return { label: "Confirmado", color: "bg-blue-100 text-blue-800 border-blue-200" };
     case "PREPARING":
     case "IN_PROGRESS":
       return { label: "Em Preparo", color: "bg-blue-100 text-blue-800 border-blue-200" };
     case "READY":
+    case "READY_FOR_PICKUP":
       return { label: "Pronto para Retirada", color: "bg-purple-100 text-purple-800 border-purple-200" };
     case "OUT_FOR_DELIVERY":
+    case "IN_TRANSIT":
       return { label: "Saiu para Entrega", color: "bg-indigo-100 text-indigo-800 border-indigo-200" };
     case "COMPLETED":
     case "DELIVERED":
     case "PAID":
+    case "DONE":
       return { label: "Concluído", color: "bg-emerald-100 text-emerald-800 border-emerald-200" };
     case "CANCELLED":
+    case "CANCELED":
     case "REFUNDED":
       return { label: "Cancelado", color: "bg-rose-100 text-rose-800 border-rose-200" };
     default:
