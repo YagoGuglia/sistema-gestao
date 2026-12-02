@@ -1,25 +1,147 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #f9fafb;
-  --foreground: #111827;
+  --background: #FFFFFF;
+  --surface: #F8FAFC;
+  --border: #E2E8F0;
+  --foreground: #0F172A;
+}
+
+.dark {
+  --background: #0B1120;
+  --surface: rgba(15, 23, 42, 0.7);
+  --border: rgba(255, 255, 255, 0.1);
+  --foreground: #F8FAFC;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  
+
   /* Vitrinia Brand Colors */
-  --color-vitrinia-purple: #6C5CE7;
+  --color-vitrinia-purple: #7C3AED;
+  --color-vitrinia-deep: #581C87;
+  --color-vitrinia-magenta: #C026D3;
   --color-vitrinia-orange: #FD7272;
   --color-vitrinia-green: #00B894;
-  --color-vitrinia-bg: #F8F9FA;
-  --color-vitrinia-dark: #1C134A;
+  --color-vitrinia-bg: #F8FAFC;
+  --color-vitrinia-dark: #0B1120;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+/* Brand Loader crossfade & pulse (~1.2s continuous cycle) */
+@keyframes vitrinia-pulse {
+  0%, 100% {
+    transform: scale(0.95);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes vitrinia-fade-light {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes vitrinia-fade-dark {
+  0%, 100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-vitrinia-pulse {
+  animation: vitrinia-pulse 1.2s ease-in-out infinite;
+}
+
+.animate-vitrinia-fade-light {
+  animation: vitrinia-fade-light 1.2s ease-in-out infinite;
+}
+
+.animate-vitrinia-fade-dark {
+  animation: vitrinia-fade-dark 1.2s ease-in-out infinite;
+}
+
+/* Scoped Dark Mode glassmorphism & surface harmony inside /admin/* (never touches /loja/*) */
+.dark .vitrinia-admin .bg-white:not([class*="dark:bg-"]) {
+  background-color: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(12px);
+}
+
+.dark .vitrinia-admin .bg-gray-50:not([class*="dark:bg-"]),
+.dark .vitrinia-admin .bg-gray-50\/70:not([class*="dark:bg-"]),
+.dark .vitrinia-admin .bg-gray-50\/50:not([class*="dark:bg-"]),
+.dark .vitrinia-admin .bg-slate-50:not([class*="dark:bg-"]) {
+  background-color: rgba(15, 23, 42, 0.55);
+}
+
+.dark .vitrinia-admin .bg-gray-100:not([class*="dark:bg-"]),
+.dark .vitrinia-admin .bg-gray-100\/90:not([class*="dark:bg-"]) {
+  background-color: rgba(30, 41, 59, 0.7);
+}
+
+.dark .vitrinia-admin .border-gray-100:not([class*="dark:border-"]),
+.dark .vitrinia-admin .border-gray-200:not([class*="dark:border-"]),
+.dark .vitrinia-admin .border-gray-200\/80:not([class*="dark:border-"]),
+.dark .vitrinia-admin .border-slate-200:not([class*="dark:border-"]) {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark .vitrinia-admin .divide-gray-50 > :not(:last-child),
+.dark .vitrinia-admin .divide-gray-100 > :not(:last-child) {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.dark .vitrinia-admin .text-gray-900:not([class*="dark:text-"]),
+.dark .vitrinia-admin .text-slate-900:not([class*="dark:text-"]) {
+  color: #F8FAFC;
+}
+
+.dark .vitrinia-admin .text-gray-800:not([class*="dark:text-"]),
+.dark .vitrinia-admin .text-slate-800:not([class*="dark:text-"]) {
+  color: #E2E8F0;
+}
+
+.dark .vitrinia-admin .text-gray-700:not([class*="dark:text-"]),
+.dark .vitrinia-admin .text-slate-700:not([class*="dark:text-"]) {
+  color: #CBD5E1;
+}
+
+.dark .vitrinia-admin .text-gray-600:not([class*="dark:text-"]),
+.dark .vitrinia-admin .text-gray-500:not([class*="dark:text-"]),
+.dark .vitrinia-admin .text-slate-600:not([class*="dark:text-"]),
+.dark .vitrinia-admin .text-slate-500:not([class*="dark:text-"]) {
+  color: #94A3B8;
+}
+
+.dark .vitrinia-admin .text-gray-400:not([class*="dark:text-"]) {
+  color: #64748B;
+}
+
+.dark .vitrinia-admin input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([class*="dark:bg-"]),
+.dark .vitrinia-admin select:not([class*="dark:bg-"]),
+.dark .vitrinia-admin textarea:not([class*="dark:bg-"]) {
+  background-color: rgba(15, 23, 42, 0.85);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #F8FAFC;
+}
+
+.dark .vitrinia-admin input::placeholder,
+.dark .vitrinia-admin textarea::placeholder {
+  color: #64748B;
 }

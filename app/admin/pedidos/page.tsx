@@ -33,18 +33,18 @@ export default async function PedidosPage() {
     <div className="space-y-6">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl lg:text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <ShoppingBag className="text-blue-600" />
+          <h1 className="text-xl lg:text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tracking-tight flex items-center gap-2">
+            <ShoppingBag className="text-violet-600 dark:text-violet-400" />
             Central de Pedidos
           </h1>
-          <p className="text-sm text-gray-500 font-medium">
+          <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
             Histórico de vendas, alertas em tempo real e deliveries.
           </p>
         </div>
 
         <Link
           href="/admin/pedidos/novo"
-          className="flex items-center justify-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-blue-700 transition shadow-lg active:scale-95 text-sm"
+          className="flex items-center justify-center gap-2 bg-gradient-to-r from-violet-600 to-fuchsia-600 dark:from-violet-500 dark:to-fuchsia-500 text-white px-5 py-2.5 rounded-lg font-bold hover:brightness-110 transition-all duration-200 shadow-sm shadow-violet-500/20 active:scale-[0.98] text-sm"
         >
           <Plus size={18} />
           Lançar Pedido
@@ -52,12 +52,14 @@ export default async function PedidosPage() {
       </header>
 
       {orders.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center shadow-sm">
-          <div className="w-16 h-16 bg-gray-50 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-gray-100">
-            <PackageSearch size={24} className="text-gray-400" />
+        <div className="bg-white dark:bg-slate-900/70 dark:backdrop-blur-md rounded-xl border border-[#E2E8F0] dark:border-white/10 p-12 text-center shadow-sm">
+          <div className="w-16 h-16 bg-slate-50 dark:bg-white/5 rounded-xl flex items-center justify-center mx-auto mb-4 border border-[#E2E8F0] dark:border-white/10">
+            <PackageSearch size={24} className="text-slate-400" />
           </div>
-          <h3 className="text-lg font-bold text-gray-900 mb-1">Nenhum pedido lançado</h3>
-          <p className="text-gray-500 text-sm mb-6 max-w-sm mx-auto">
+          <h3 className="text-lg font-bold text-[#0F172A] dark:text-white tracking-tight mb-1">
+            Nenhum pedido lançado
+          </h3>
+          <p className="text-slate-500 dark:text-slate-400 text-sm mb-6 max-w-sm mx-auto">
             Comece a registrar suas vendas e entregas clicando no botão acima para lançar o primeiro pedido.
           </p>
         </div>

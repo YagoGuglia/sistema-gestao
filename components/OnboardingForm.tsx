@@ -3,14 +3,11 @@
 import { useState } from "react";
 import { createTenantAction } from "@/app/actions/onboarding-actions";
 import { Store, Link2, Phone, User, Building2, FileText, MapPin, ChevronRight } from "lucide-react";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://seusite.com";
+import { VitriniaBrandLoader } from "@/components/common/VitriniaBrandLoader";
 
 export function OnboardingForm({ email, name, plano }: { email: string; name: string; plano: string }) {
-  // Step 1: Company Info | Step 2: Address & Contact
   const [step, setStep] = useState(1);
 
-  // Dados principais
   const [storeName, setStoreName] = useState("");
   const [slug, setSlug] = useState("");
   const [personType, setPersonType] = useState<"PF" | "PJ">("PF");
@@ -18,7 +15,6 @@ export function OnboardingForm({ email, name, plano }: { email: string; name: st
   const [tradeName, setTradeName] = useState("");
   const [ownerName, setOwnerName] = useState(name);
 
-  // Dados de contato / endereço
   const [phone, setPhone] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [address, setAddress] = useState("");
@@ -32,7 +28,14 @@ export function OnboardingForm({ email, name, plano }: { email: string; name: st
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     setStoreName(val);
-    setSlug(val.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, ""));
+    setSlug(
+      val
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)+/g, "")
+    );
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -73,48 +76,87 @@ export function OnboardingForm({ email, name, plano }: { email: string; name: st
     "Outro",
   ];
 
+  const inputCls =
+    "w-full px-3.5 py-2.5 border border-slate-200 dark:border-white/10 rounded-lg text-sm bg-white dark:bg-[#0B1120]/70 text-[#0F172A] dark:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 focus:border-violet-500 transition-all duration-200";
+
   return (
     <form onSubmit={handleSubmit} className="space-y-0">
+      {loading && <VitriniaBrandLoader />}
+
       {error && (
-        <div className="p-3 bg-red-50 text-red-600 text-sm rounded-xl border border-red-100 mb-4">
+        <div className="p-3 bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 text-sm rounded-lg border border-red-200 dark:border-red-500/30 mb-4">
           {error}
         </div>
       )}
 
       {/* Step Indicator */}
       <div className="flex items-center gap-2 mb-6">
-        <div className={`flex items-center justify-center w-7 h-7 rounded-full text-xs font-black transition-colors ${step >= 1 ? "bg-vitrinia-purple text-white" : "bg-gray-200 text-gray-500"}`}>1</div>
-        <div className={`flex-1 h-1 rounded-full transition-colors ${step >= 2 ? "bg-vitrinia-purple" : "bg-gray-200"}`} />
-        <div className={`flex items-center justify-center w-7 h-7 rounded-full text-xs font-black transition-colors ${step >= 2 ? "bg-vitrinia-purple text-white" : "bg-gray-200 text-gray-500"}`}>2</div>
+        <div
+          className={`flex items-center justify-center w-7 h-7 rounded-lg text-xs font-bold transition-colors ${
+            step >= 1
+              ? "bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white"
+              : "bg-slate-200 dark:bg-white/10 text-slate-500"
+          }`}
+        >
+          1
+        </div>
+        <div
+          className={`flex-1 h-1 rounded-lg transition-colors ${
+            step >= 2 ? "bg-gradient-to-r from-violet-600 to-fuchsia-600" : "bg-slate-200 dark:bg-white/10"
+          }`}
+        />
+        <div
+          className={`flex items-center justify-center w-7 h-7 rounded-lg text-xs font-bold transition-colors ${
+            step >= 2
+              ? "bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white"
+              : "bg-slate-200 dark:bg-white/10 text-slate-500"
+          }`}
+        >
+          2
+        </div>
       </div>
 
-      {/* ── STEP 1: Dados da Empresa ── */}
+      {/* ── STEP 1 ── */}
       {step === 1 && (
         <div className="space-y-5">
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-              <User className="w-4 h-4 inline mr-1.5 text-vitrinia-purple" />
+            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <User className="w-4 h-4 inline mr-1.5 text-violet-600 dark:text-violet-400" />
               Responsável pela loja
             </label>
             <input
               type="text"
               required
               value={ownerName}
-              onChange={e => setOwnerName(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-vitrinia-purple bg-gray-50"
+              onChange={(e) => setOwnerName(e.target.value)}
+              className={inputCls}
               placeholder="Seu nome completo"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-              <Building2 className="w-4 h-4 inline mr-1.5 text-vitrinia-purple" />
+            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <Building2 className="w-4 h-4 inline mr-1.5 text-violet-600 dark:text-violet-400" />
               Tipo de Pessoa
             </label>
             <div className="flex gap-3">
-              {(["PF", "PJ"] as const).map(t => (
-                <label key={t} className={`flex-1 flex items-center justify-center gap-2 py-3 border-2 rounded-xl text-sm font-bold cursor-pointer transition-colors ${personType === t ? "border-vitrinia-purple bg-vitrinia-purple/5 text-vitrinia-purple" : "border-gray-200 text-gray-500"}`}>
-                  <input type="radio" name="personType" value={t} className="hidden" checked={personType === t} onChange={() => setPersonType(t)} />
+              {(["PF", "PJ"] as const).map((t) => (
+                <label
+                  key={t}
+                  className={`flex-1 flex items-center justify-center gap-2 py-2.5 border rounded-lg text-sm font-bold cursor-pointer transition-all duration-200 ${
+                    personType === t
+                      ? "border-violet-600 dark:border-violet-400 bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300"
+                      : "border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="personType"
+                    value={t}
+                    className="hidden"
+                    checked={personType === t}
+                    onChange={() => setPersonType(t)}
+                  />
                   {t === "PF" ? "Pessoa Física" : "Pessoa Jurídica"}
                 </label>
               ))}
@@ -122,38 +164,38 @@ export function OnboardingForm({ email, name, plano }: { email: string; name: st
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-              <FileText className="w-4 h-4 inline mr-1.5 text-vitrinia-purple" />
+            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <FileText className="w-4 h-4 inline mr-1.5 text-violet-600 dark:text-violet-400" />
               {personType === "PF" ? "CPF" : "CNPJ"}
             </label>
             <input
               type="text"
               required
               value={document}
-              onChange={e => setDocument(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-vitrinia-purple bg-gray-50"
+              onChange={(e) => setDocument(e.target.value)}
+              className={inputCls}
               placeholder={personType === "PF" ? "000.000.000-00" : "00.000.000/0001-00"}
             />
           </div>
 
           {personType === "PJ" && (
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 Razão Social
               </label>
               <input
                 type="text"
                 value={tradeName}
-                onChange={e => setTradeName(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-vitrinia-purple bg-gray-50"
+                onChange={(e) => setTradeName(e.target.value)}
+                className={inputCls}
                 placeholder="Nome registrado da empresa"
               />
             </div>
           )}
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-              <Store className="w-4 h-4 inline mr-1.5 text-vitrinia-purple" />
+            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <Store className="w-4 h-4 inline mr-1.5 text-violet-600 dark:text-violet-400" />
               Nome Fantasia da Loja
             </label>
             <input
@@ -161,45 +203,49 @@ export function OnboardingForm({ email, name, plano }: { email: string; name: st
               required
               value={storeName}
               onChange={handleNameChange}
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-vitrinia-purple bg-gray-50"
+              className={inputCls}
               placeholder="Ex: Doces da Carol, Salão da Maria..."
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               Segmento / Categoria
             </label>
             <select
               required
               value={category}
-              onChange={e => setCategory(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-vitrinia-purple bg-gray-50"
+              onChange={(e) => setCategory(e.target.value)}
+              className={inputCls}
             >
               <option value="">Selecione o segmento...</option>
-              {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
             </select>
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-              <Link2 className="w-4 h-4 inline mr-1.5 text-vitrinia-purple" />
+            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <Link2 className="w-4 h-4 inline mr-1.5 text-violet-600 dark:text-violet-400" />
               Link da sua Vitrine
             </label>
-            <div className="flex rounded-xl border border-gray-200 overflow-hidden focus-within:border-vitrinia-purple transition bg-gray-50">
-              <span className="flex items-center px-3 text-xs text-gray-400 bg-gray-100 border-r border-gray-200 shrink-0">
+            <div className="flex rounded-lg border border-slate-200 dark:border-white/10 overflow-hidden focus-within:ring-2 focus-within:ring-violet-500/40 focus-within:border-violet-500 transition bg-white dark:bg-[#0B1120]/70">
+              <span className="flex items-center px-3 text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-white/5 border-r border-slate-200 dark:border-white/10 shrink-0">
                 vitrinia.app/loja/
               </span>
               <input
                 type="text"
                 required
                 value={slug}
-                onChange={e => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
-                className="flex-1 px-3 py-3 text-sm bg-transparent focus:outline-none"
+                onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
+                className="flex-1 px-3 py-2.5 text-sm bg-transparent focus:outline-none text-[#0F172A] dark:text-white"
                 placeholder="minha-loja"
               />
             </div>
-            <p className="mt-1 text-xs text-gray-400">Link público da sua vitrine. Gerado automaticamente.</p>
+            <p className="mt-1 text-xs text-slate-400">Link público da sua vitrine. Gerado automaticamente.</p>
           </div>
 
           <button
@@ -212,7 +258,7 @@ export function OnboardingForm({ email, name, plano }: { email: string; name: st
               setError("");
               setStep(2);
             }}
-            className="w-full flex items-center justify-center gap-2 py-3.5 bg-vitrinia-purple text-white font-bold rounded-xl hover:bg-vitrinia-purple/90 transition active:scale-[0.98]"
+            className="w-full flex items-center justify-center gap-2 py-3 bg-gradient-to-r from-violet-600 to-fuchsia-600 dark:from-violet-500 dark:to-fuchsia-500 hover:brightness-110 text-white font-bold rounded-lg shadow-sm shadow-violet-500/20 transition-all duration-200 active:scale-[0.98]"
           >
             Próxima Etapa
             <ChevronRight className="w-5 h-5" />
@@ -220,85 +266,93 @@ export function OnboardingForm({ email, name, plano }: { email: string; name: st
         </div>
       )}
 
-      {/* ── STEP 2: Contato e Endereço ── */}
+      {/* ── STEP 2 ── */}
       {step === 2 && (
         <div className="space-y-5">
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-              <Phone className="w-4 h-4 inline mr-1.5 text-vitrinia-purple" />
-              WhatsApp do Negócio <span className="text-vitrinia-orange font-black">*</span>
+            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <Phone className="w-4 h-4 inline mr-1.5 text-violet-600 dark:text-violet-400" />
+              WhatsApp do Negócio <span className="text-rose-500 font-bold">*</span>
             </label>
             <input
               type="tel"
               required
               value={whatsapp}
-              onChange={e => setWhatsapp(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-vitrinia-purple bg-gray-50"
+              onChange={(e) => setWhatsapp(e.target.value)}
+              className={inputCls}
               placeholder="(11) 99999-9999"
             />
-            <p className="mt-1 text-xs text-gray-400">Usado para receber notificações de pedidos.</p>
+            <p className="mt-1 text-xs text-slate-400">Usado para receber notificações de pedidos.</p>
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               Telefone Fixo (Opcional)
             </label>
             <input
               type="tel"
               value={phone}
-              onChange={e => setPhone(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-vitrinia-purple bg-gray-50"
+              onChange={(e) => setPhone(e.target.value)}
+              className={inputCls}
               placeholder="(11) 3333-4444"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-              <MapPin className="w-4 h-4 inline mr-1.5 text-vitrinia-purple" />
+            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              <MapPin className="w-4 h-4 inline mr-1.5 text-violet-600 dark:text-violet-400" />
               Endereço da Loja
             </label>
             <input
               type="text"
               value={address}
-              onChange={e => setAddress(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-vitrinia-purple bg-gray-50"
+              onChange={(e) => setAddress(e.target.value)}
+              className={inputCls}
               placeholder="Rua das Flores, 123"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Bairro</label>
+              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                Bairro
+              </label>
               <input
                 type="text"
                 value={neighborhood}
-                onChange={e => setNeighborhood(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-vitrinia-purple bg-gray-50"
+                onChange={(e) => setNeighborhood(e.target.value)}
+                className={inputCls}
                 placeholder="Centro"
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Cidade</label>
+              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                Cidade
+              </label>
               <input
                 type="text"
                 value={city}
-                onChange={e => setCity(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-vitrinia-purple bg-gray-50"
+                onChange={(e) => setCity(e.target.value)}
+                className={inputCls}
                 placeholder="São Paulo"
               />
             </div>
           </div>
 
           {/* Resumo */}
-          <div className="bg-vitrinia-bg rounded-xl p-4 border border-gray-100 space-y-2">
-            <p className="text-xs font-black text-gray-500 uppercase tracking-widest">Resumo</p>
-            <p className="text-sm font-semibold text-gray-800">{tradeName || storeName}</p>
-            <p className="text-xs text-gray-400">vitrinia.app/loja/<strong>{slug}</strong></p>
-            <p className="text-xs text-gray-400">Plano: <strong className="text-vitrinia-purple capitalize">{plano}</strong></p>
+          <div className="bg-[#F8FAFC] dark:bg-white/5 rounded-xl p-4 border border-[#E2E8F0] dark:border-white/10 space-y-1.5">
+            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Resumo</p>
+            <p className="text-sm font-bold text-[#0F172A] dark:text-white">{tradeName || storeName}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              vitrinia.app/loja/<strong>{slug}</strong>
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Plano: <strong className="text-violet-600 dark:text-violet-400 capitalize">{plano}</strong>
+            </p>
           </div>
 
           {error && (
-            <div className="p-3 bg-red-50 text-red-600 text-sm rounded-xl border border-red-100">
+            <div className="p-3 bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 text-sm rounded-lg border border-red-200 dark:border-red-500/30">
               {error}
             </div>
           )}
@@ -307,14 +361,14 @@ export function OnboardingForm({ email, name, plano }: { email: string; name: st
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="flex-1 py-3.5 border border-gray-200 text-gray-600 font-bold rounded-xl hover:bg-gray-50 transition"
+              className="flex-1 py-3 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 font-bold rounded-lg hover:bg-slate-50 dark:hover:bg-white/5 transition-all duration-200"
             >
               ← Voltar
             </button>
             <button
               type="submit"
               disabled={loading || !whatsapp}
-              className="flex-[2] py-3.5 bg-vitrinia-green text-white font-bold rounded-xl hover:bg-[#00a382] transition active:scale-[0.98] disabled:opacity-50 shadow-lg shadow-vitrinia-green/20"
+              className="flex-[2] py-3 bg-gradient-to-r from-violet-600 to-fuchsia-600 dark:from-violet-500 dark:to-fuchsia-500 hover:brightness-110 text-white font-bold rounded-lg transition-all duration-200 active:scale-[0.98] disabled:opacity-50 shadow-sm shadow-violet-500/20"
             >
               {loading ? "Criando sua loja..." : "🚀 Criar Minha Loja!"}
             </button>

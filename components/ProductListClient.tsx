@@ -147,14 +147,14 @@ export function ProductListClient({
 
       <header className="space-y-3">
         <div>
-          <h1 className="text-xl lg:text-2xl font-bold text-gray-900 tracking-tight">Estoque e Produtos</h1>
-          <p className="text-sm text-gray-500">Gerencie seu catálogo de vendas, matérias-primas e montagem de lote.</p>
+          <h1 className="text-xl lg:text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tracking-tight">Estoque e Produtos</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Gerencie seu catálogo de vendas, matérias-primas e montagem de lote.</p>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
           <button
             onClick={() => setIsScanModalOpen(true)}
-            className="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl font-bold transition-all shadow-md active:scale-95 text-sm"
+            className="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-lg font-bold transition-all duration-200 shadow-sm active:scale-[0.98] text-sm"
           >
             <Sparkles size={18} className="text-yellow-300" />
             Scan / Nota
@@ -162,7 +162,7 @@ export function ProductListClient({
 
           <button 
             onClick={() => { setEditingProduct(null); setIsDrawerOpen(true); setIsFormDirty(false); }}
-            className="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-bold transition-all shadow-md active:scale-95 text-sm"
+            className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-violet-600 to-fuchsia-600 dark:from-violet-500 dark:to-fuchsia-500 hover:brightness-110 text-white px-5 py-2.5 rounded-lg font-bold transition-all duration-200 shadow-sm shadow-violet-500/20 active:scale-[0.98] text-sm"
           >
             <Plus size={20} />
             Novo Item
@@ -171,21 +171,21 @@ export function ProductListClient({
       </header>
 
       {/* Busca e Filtros */}
-      <div className="flex flex-col sm:flex-row gap-3 bg-white p-3 lg:p-4 rounded-2xl shadow-sm border border-gray-200">
+      <div className="flex flex-col sm:flex-row gap-3 bg-white dark:bg-slate-900/70 dark:backdrop-blur-md p-3 lg:p-4 rounded-xl shadow-sm border border-[#E2E8F0] dark:border-white/10">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
           <input 
             type="text" 
             placeholder="Buscar por nome ou descrição..." 
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all font-medium text-sm"
+            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-white/10 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 focus:border-violet-500 transition-all duration-200 font-medium text-sm"
           />
         </div>
         <select
           value={filterType}
           onChange={(e) => setFilterType(e.target.value as "ALL" | "PRODUCT" | "RAW_MATERIAL")}
-          className="px-4 py-2.5 border border-gray-200 rounded-xl bg-white text-gray-600 outline-none transition font-bold text-sm cursor-pointer hover:bg-gray-50 focus:ring-2 focus:ring-blue-500"
+          className="px-4 py-2.5 border border-slate-200 dark:border-white/10 rounded-lg bg-white dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 outline-none transition-all duration-200 font-bold text-sm cursor-pointer hover:bg-slate-50 dark:hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-violet-500/40"
         >
           <option value="ALL">Todos os Tipos</option>
           <option value="PRODUCT">Produtos de Revenda</option>

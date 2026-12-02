@@ -12,12 +12,14 @@ export default async function LojaLayout({
 }) {
   const resolvedParams = await params;
   return (
-    <CustomerAuthProvider slug={resolvedParams.slug}>
-      <CartProvider slug={resolvedParams.slug}>
-        {children}
-        <CustomerLoginModal />
-        <CustomerOrdersModal />
-      </CartProvider>
-    </CustomerAuthProvider>
+    <div className="bg-gray-50 text-gray-900 min-h-screen">
+      <CustomerAuthProvider slug={resolvedParams.slug}>
+        <CartProvider slug={resolvedParams.slug}>
+          {children}
+          <CustomerLoginModal />
+          <CustomerOrdersModal />
+        </CartProvider>
+      </CustomerAuthProvider>
+    </div>
   );
 }

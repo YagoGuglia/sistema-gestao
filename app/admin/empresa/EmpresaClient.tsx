@@ -211,10 +211,10 @@ export function EmpresaClient({ tenant, settings, coupons: initialCoupons }: Pro
   return (
     <div className="p-4 sm:p-6 space-y-8 max-w-5xl mx-auto pb-24">
       {/* ── HEADER DA PÁGINA COM BOTÃO DE SALVAR GLOBAL ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-gray-100">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#E2E8F0] dark:border-white/10">
         <div>
-          <h1 className="text-2xl font-black text-gray-900 tracking-tight">Minha Empresa</h1>
-          <p className="text-gray-500 text-sm mt-0.5">
+          <h1 className="text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tracking-tight">Minha Empresa</h1>
+          <p className="text-slate-500 dark:text-slate-400 text-sm mt-0.5">
             Identidade visual, banners, informações públicas e vitrine da sua loja.
           </p>
         </div>
@@ -225,7 +225,7 @@ export function EmpresaClient({ tenant, settings, coupons: initialCoupons }: Pro
             type="button"
             onClick={() => handleSaveAll()}
             disabled={savingGlobal}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-vitrinia-purple hover:bg-vitrinia-purple/90 text-white rounded-xl text-xs font-bold shadow-md shadow-vitrinia-purple/20 transition active:scale-95 disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 dark:from-violet-500 dark:to-fuchsia-500 hover:brightness-110 text-white rounded-lg text-xs font-bold shadow-sm shadow-violet-500/20 transition-all duration-200 active:scale-[0.98] disabled:opacity-50"
           >
             <Save className="w-4 h-4" />
             <span>{savingGlobal ? "Salvando Alterações..." : "Salvar Alterações"}</span>

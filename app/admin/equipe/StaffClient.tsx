@@ -82,22 +82,22 @@ export function StaffClient({ staffList: initialStaff, enableCommissions }: Prop
     <div className="space-y-6">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <UsersRound className="text-vitrinia-purple" />
+          <h1 className="text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tracking-tight flex items-center gap-2">
+            <UsersRound className="text-violet-600 dark:text-violet-400" />
             Equipe & Profissionais
           </h1>
-          <p className="text-sm text-gray-500 mt-1">Gerencie prestadores de serviço e funcionários.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Gerencie prestadores de serviço e funcionários.</p>
         </div>
         <button 
           onClick={openNew}
-          className="flex items-center justify-center gap-2 bg-vitrinia-purple text-white px-5 py-2.5 rounded-xl font-bold hover:bg-vitrinia-purple/90 transition shadow-md"
+          className="flex items-center justify-center gap-2 bg-gradient-to-r from-violet-600 to-fuchsia-600 dark:from-violet-500 dark:to-fuchsia-500 text-white px-5 py-2.5 rounded-lg font-bold hover:brightness-110 transition-all duration-200 shadow-sm shadow-violet-500/20 active:scale-[0.98]"
         >
           <Plus size={18} />
           Novo Profissional
         </button>
       </header>
 
-      <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+      <div className="bg-white dark:bg-slate-900/70 dark:backdrop-blur-md rounded-xl border border-[#E2E8F0] dark:border-white/10 shadow-sm overflow-hidden">
         <div className="p-4 border-b border-gray-100 flex items-center bg-gray-50/50">
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />

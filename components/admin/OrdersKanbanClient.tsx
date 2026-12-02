@@ -294,7 +294,7 @@ export function OrdersKanbanClient({
       <div
         role="tablist"
         aria-label="Filtrar pedidos por modalidade"
-        className="flex items-center gap-1.5 bg-gray-100/90 p-1.5 rounded-2xl border border-gray-200/80 overflow-x-auto"
+        className="flex items-center gap-1.5 bg-[#F8FAFC] dark:bg-slate-900/70 p-1.5 rounded-xl border border-[#E2E8F0] dark:border-white/10 overflow-x-auto"
       >
         {tabs.map((tab) => {
           const isSelected = activeTab === tab.key;
@@ -304,21 +304,21 @@ export function OrdersKanbanClient({
               role="tab"
               aria-selected={isSelected}
               onClick={() => setActiveTab(tab.key)}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all duration-200 whitespace-nowrap ${
                 isSelected
-                  ? "bg-white text-gray-900 shadow-sm border border-gray-200/70"
-                  : "text-gray-600 hover:text-gray-900 hover:bg-white/60"
+                  ? "bg-white dark:bg-white/10 text-[#0F172A] dark:text-white shadow-sm border border-[#E2E8F0] dark:border-white/15"
+                  : "text-slate-600 dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/5"
               }`}
             >
               {tab.icon}
               <span>{tab.label}</span>
               <span
-                className={`px-1.5 py-0.5 rounded-md text-[10px] font-black ${
+                className={`px-1.5 py-0.5 rounded-lg text-[10px] font-bold tabular-nums ${
                   tab.activeCount > 0
                     ? isSelected
-                      ? "bg-blue-600 text-white"
-                      : "bg-amber-100 text-amber-800"
-                    : "bg-gray-200 text-gray-500"
+                      ? "bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white"
+                      : "bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300"
+                    : "bg-slate-200 dark:bg-white/10 text-slate-500 dark:text-slate-400"
                 }`}
               >
                 {tab.activeCount}

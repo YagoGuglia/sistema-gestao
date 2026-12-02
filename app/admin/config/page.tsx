@@ -31,11 +31,11 @@ export default async function ConfigPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-8 pb-20">
       <header>
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <Settings className="text-vitrinia-purple" />
+        <h1 className="text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tracking-tight flex items-center gap-2">
+          <Settings className="text-violet-600 dark:text-violet-400" />
           Configurações do Sistema
         </h1>
-        <p className="text-sm text-gray-500 font-medium mt-1">
+        <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-1">
           Configure todos os aspectos do seu negócio.
         </p>
       </header>
@@ -415,7 +415,7 @@ export default async function ConfigPage() {
         <div className="flex justify-end sticky bottom-4 z-10">
           <button
             type="submit"
-            className="flex items-center gap-2 bg-vitrinia-purple text-white px-8 py-3.5 rounded-2xl font-bold hover:bg-vitrinia-purple/90 transition active:scale-95 shadow-xl shadow-vitrinia-purple/20 text-sm"
+            className="flex items-center gap-2 bg-gradient-to-r from-violet-600 to-fuchsia-600 dark:from-violet-500 dark:to-fuchsia-500 text-white px-7 py-3 rounded-lg font-bold hover:brightness-110 transition-all duration-200 active:scale-[0.98] shadow-sm shadow-violet-500/20 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40"
           >
             <Save size={18} />
             Salvar Todas as Configurações

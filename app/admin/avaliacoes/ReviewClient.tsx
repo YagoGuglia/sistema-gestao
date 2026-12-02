@@ -42,36 +42,36 @@ export function ReviewClient({ reviews: initialReviews }: Props) {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <Star className="text-vitrinia-orange" />
+        <h1 className="text-2xl font-extrabold text-[#0F172A] dark:text-[#F8FAFC] tracking-tight flex items-center gap-2">
+          <Star className="text-amber-500" />
           Avaliações & Prova Social
         </h1>
-        <p className="text-sm text-gray-500 mt-1">Gerencie os depoimentos dos clientes e exiba na sua vitrine.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Gerencie os depoimentos dos clientes e exiba na sua vitrine.</p>
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        <div className="bg-white rounded-3xl border border-gray-100 p-6 flex items-center gap-6 shadow-sm">
-          <div className="w-16 h-16 bg-amber-50 rounded-2xl flex items-center justify-center shrink-0">
-            <Star className="w-8 h-8 text-amber-500 fill-amber-500" />
+        <div className="bg-white dark:bg-slate-900/70 dark:backdrop-blur-md rounded-xl border border-[#E2E8F0] dark:border-white/10 p-6 flex items-center gap-6 shadow-sm">
+          <div className="w-14 h-14 bg-amber-50 dark:bg-amber-500/15 rounded-xl flex items-center justify-center shrink-0">
+            <Star className="w-7 h-7 text-amber-500 fill-amber-500" />
           </div>
           <div>
-            <p className="text-sm font-bold text-gray-500 uppercase tracking-widest">Nota Média</p>
+            <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Nota Média</p>
             <div className="flex items-end gap-2 mt-1">
-              <span className="text-4xl font-black text-gray-900">{averageRating}</span>
-              <span className="text-gray-400 font-medium mb-1">/ 5.0</span>
+              <span className="text-4xl font-extrabold text-[#0F172A] dark:text-white tracking-tight tabular-nums">{averageRating}</span>
+              <span className="text-slate-400 font-medium mb-1 tabular-nums">/ 5.0</span>
             </div>
-            <p className="text-xs text-gray-400 mt-1">Baseado em {reviews.length} avaliações</p>
+            <p className="text-xs text-slate-400 mt-1 tabular-nums">Baseado em {reviews.length} avaliações</p>
           </div>
         </div>
-        <div className="bg-white rounded-3xl border border-gray-100 p-6 flex flex-col justify-center shadow-sm">
-          <div className="flex items-center gap-2 text-vitrinia-purple mb-2">
+        <div className="bg-white dark:bg-slate-900/70 dark:backdrop-blur-md rounded-xl border border-[#E2E8F0] dark:border-white/10 p-6 flex flex-col justify-center shadow-sm">
+          <div className="flex items-center gap-2 text-violet-600 dark:text-violet-400 mb-2">
             <MessageSquare size={18} />
             <span className="font-bold">Vitrine Pública</span>
           </div>
-          <p className="text-gray-600 text-sm leading-relaxed">
-            Você tem <strong>{publishedCount}</strong> {publishedCount === 1 ? 'avaliação visível' : 'avaliações visíveis'} na sua loja online.
+          <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
+            Você tem <strong className="tabular-nums">{publishedCount}</strong> {publishedCount === 1 ? 'avaliação visível' : 'avaliações visíveis'} na sua loja online.
           </p>
-          <p className="text-xs text-gray-400 mt-2">Oculte avaliações inapropriadas usando o botão "Olho".</p>
+          <p className="text-xs text-slate-400 mt-2">Oculte avaliações inapropriadas usando o botão &quot;Olho&quot;.</p>
         </div>
       </div>
 
