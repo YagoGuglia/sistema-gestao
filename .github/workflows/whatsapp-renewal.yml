@@ -1,0 +1,17 @@
+name: WhatsApp Renewal Cron
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  whatsapp-renewal:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger WhatsApp Renewal Cron
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl -f -s -X GET "https://sistema-gestao-pqemp.vercel.app/api/cron/whatsapp-renewal" \
+            -H "Authorization: Bearer ${CRON_SECRET}"
