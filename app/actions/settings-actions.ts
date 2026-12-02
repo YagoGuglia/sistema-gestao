@@ -203,10 +203,15 @@ export async function updateGlobalSettings(formData: FormData) {
   const whatsappCloudEnabled = formData.get("whatsappCloudEnabled") === "on";
   const whatsappPhoneNumberId = (formData.get("whatsappPhoneNumberId") as string)?.trim() || null;
   const whatsappAccessToken = (formData.get("whatsappAccessToken") as string)?.trim() || null;
-  const whatsappVerifyToken = (formData.get("whatsappVerifyToken") as string)?.trim() || null;
   const autoPrintOnAccept = formData.get("autoPrintOnAccept") === "on";
   const notificationAudioInterval = parseInt(formData.get("notificationAudioInterval") as string) || 0;
   const whatsappTemplates = formData.get("whatsappTemplates") as string || null;
+
+  const tenant = await prisma.tenant.findUnique({
+    where: { id: tenantId },
+    select: { plan: true },
+  });
+  const isPro = tenant?.plan === "PRO";
 
   // Construção segura dos dados para não sobrescrever configurações visuais mantidas em /admin/empresa
   const dataToUpdate: any = {
@@ -240,10 +245,15 @@ export async function updateGlobalSettings(formData: FormData) {
     pixKey,
     whatsappNumber,
     autoWhatsappEnabled,
-    whatsappCloudEnabled,
-    whatsappPhoneNumberId,
-    whatsappAccessToken,
-    whatsappVerifyToken,
+    ...(isPro
+      ? {
+          whatsappCloudEnabled,
+          whatsappPhoneNumberId,
+          whatsappAccessToken,
+        }
+      : {
+          whatsappCloudEnabled: false,
+        }),
     autoPrintOnAccept,
     notificationAudioInterval,
     whatsappTemplates,

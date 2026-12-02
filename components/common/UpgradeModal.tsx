@@ -40,6 +40,7 @@ export function UpgradeModal({ isOpen, onClose, featureName }: UpgradeModalProps
         {/* Header com gradiente */}
         <div className="bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 p-6 text-white relative">
           <button
+            type="button"
             onClick={onClose}
             className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 transition text-white"
             aria-label="Fechar modal"
@@ -142,6 +143,7 @@ export function UpgradeModal({ isOpen, onClose, featureName }: UpgradeModalProps
         {/* Footer com CTA */}
         <div className="p-5 bg-gray-50 border-t border-gray-100 flex flex-col sm:flex-row gap-3">
           <button
+            type="button"
             onClick={onClose}
             className="w-full sm:w-auto px-4 py-3 text-sm font-bold text-gray-600 hover:text-gray-800 transition"
           >
@@ -149,6 +151,7 @@ export function UpgradeModal({ isOpen, onClose, featureName }: UpgradeModalProps
           </button>
 
           <button
+            type="button"
             onClick={handleSubscribe}
             className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold py-3 px-6 rounded-2xl shadow-lg shadow-purple-600/25 transition active:scale-[0.98]"
           >
