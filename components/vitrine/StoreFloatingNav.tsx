@@ -92,12 +92,12 @@ export function StoreFloatingNav({
     >
       {/* Popover da Conta (quando logado) */}
       {showAccountMenu && isLoggedIn && customer && (
-        <div className="mb-3 ml-auto w-60 bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-200/80 p-2 animate-in fade-in slide-in-from-bottom-2 duration-150">
-          <div className="px-3 py-2 border-b border-gray-100 mb-1">
-            <p className="text-xs font-black text-gray-900 truncate">
+        <div className="mb-3 ml-auto w-60 bg-white/95 backdrop-blur-md rounded-xl shadow-2xl border border-slate-200/80 p-2 animate-in fade-in slide-in-from-bottom-2 duration-150">
+          <div className="px-3 py-2 border-b border-slate-100 mb-1">
+            <p className="text-xs font-black text-slate-900 truncate">
               {customer.name}
             </p>
-            <p className="text-[11px] text-gray-500 truncate">
+            <p className="text-[11px] text-slate-500 truncate">
               {customer.email || customer.phone}
             </p>
           </div>
@@ -105,18 +105,18 @@ export function StoreFloatingNav({
           <Link
             href={`/loja/${slug}/perfil`}
             onClick={() => setShowAccountMenu(false)}
-            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-gray-700 hover:bg-gray-100 transition"
+            className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors"
           >
-            <MapPin className="w-4 h-4 text-gray-500" />
+            <MapPin className="w-4 h-4 text-slate-500" />
             <span>Meus Endereços</span>
           </Link>
 
           <Link
             href="/meus-pedidos"
             onClick={() => setShowAccountMenu(false)}
-            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-gray-700 hover:bg-gray-100 transition"
+            className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors"
           >
-            <Package className="w-4 h-4 text-gray-500" />
+            <Package className="w-4 h-4 text-slate-500" />
             <span>Todos os Meus Pedidos</span>
           </Link>
 
@@ -126,7 +126,7 @@ export function StoreFloatingNav({
               setShowAccountMenu(false);
               await logout();
             }}
-            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 transition mt-0.5"
+            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-bold text-red-600 hover:bg-red-50 transition-colors mt-0.5"
           >
             <LogOut className="w-4 h-4" />
             <span>Sair</span>
@@ -134,16 +134,16 @@ export function StoreFloatingNav({
         </div>
       )}
 
-      {/* Barra Flutuante em Formato de Pílula (Estilo ND+) */}
+      {/* Barra Flutuante Moderna */}
       <nav
         aria-label="Menu principal da loja"
-        className="bg-white/95 backdrop-blur-md shadow-lg border border-gray-200/80 rounded-full h-14 px-2 grid grid-cols-5 items-center"
+        className="bg-white/95 backdrop-blur-md shadow-lg border border-slate-200/80 rounded-xl h-14 px-2 grid grid-cols-5 items-center"
       >
         {/* 1. Início */}
         <button
           type="button"
           onClick={handleHomeClick}
-          className="flex flex-col items-center justify-center gap-0.5 text-gray-600 hover:text-gray-900 transition h-full"
+          className="flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:text-slate-900 transition-colors h-full"
         >
           <Home className="w-5 h-5" />
           <span className="text-[10px] font-bold">Início</span>
@@ -156,8 +156,8 @@ export function StoreFloatingNav({
             setShowAccountMenu(false);
             onToggleSearch();
           }}
-          className="flex flex-col items-center justify-center gap-0.5 transition h-full"
-          style={{ color: isSearchOpen ? primaryColor : "#4B5563" }}
+          className="flex flex-col items-center justify-center gap-0.5 transition-colors h-full"
+          style={{ color: isSearchOpen ? primaryColor : "#475569" }}
         >
           <Search className="w-5 h-5" />
           <span className="text-[10px] font-bold">Busca</span>
@@ -172,7 +172,7 @@ export function StoreFloatingNav({
               openCart();
             }}
             aria-label="Abrir sacola"
-            className="w-14 h-14 -mt-4 rounded-full shadow-md flex items-center justify-center relative text-white hover:brightness-105 active:scale-95 transition"
+            className="w-13 h-13 -mt-4 rounded-xl shadow-md flex items-center justify-center relative text-white hover:brightness-105 active:scale-[0.98] transition-all duration-200"
             style={{ backgroundColor: primaryColor || "#6D28D9", color: "#FFFFFF" }}
           >
             <ShoppingBag
@@ -180,7 +180,7 @@ export function StoreFloatingNav({
               strokeWidth={2.5}
             />
             {cartCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 z-20 min-w-[20px] h-5 px-1 rounded-full bg-gray-900 text-white text-[10px] font-black flex items-center justify-center border-2 border-white shadow">
+              <span className="absolute -top-1 -right-1 z-20 min-w-[20px] h-5 px-1 rounded-lg bg-slate-900 text-white text-[10px] font-black tabular-nums flex items-center justify-center border-2 border-white shadow-xs">
                 {cartCount}
               </span>
             )}
@@ -191,7 +191,7 @@ export function StoreFloatingNav({
         <button
           type="button"
           onClick={handleOrdersClick}
-          className="flex flex-col items-center justify-center gap-0.5 text-gray-600 hover:text-gray-900 transition h-full"
+          className="flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:text-slate-900 transition-colors h-full"
         >
           <Receipt className="w-5 h-5" />
           <span className="text-[10px] font-bold">Pedidos</span>
@@ -201,7 +201,7 @@ export function StoreFloatingNav({
         <button
           type="button"
           onClick={handleAccountClick}
-          className="flex flex-col items-center justify-center gap-0.5 text-gray-600 hover:text-gray-900 transition h-full"
+          className="flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:text-slate-900 transition-colors h-full"
         >
           {isLoggedIn && customer ? (
             <>
@@ -209,11 +209,11 @@ export function StoreFloatingNav({
                 <img
                   src={customer.avatarUrl}
                   alt={customer.name}
-                  className="w-6 h-6 rounded-full object-cover border border-gray-200"
+                  className="w-6 h-6 rounded-lg object-cover border border-slate-200"
                 />
               ) : (
                 <div
-                  className="w-6 h-6 rounded-full text-white text-[10px] font-black flex items-center justify-center"
+                  className="w-6 h-6 rounded-lg text-white text-[10px] font-black flex items-center justify-center"
                   style={{ backgroundColor: primaryColor }}
                 >
                   {initials}

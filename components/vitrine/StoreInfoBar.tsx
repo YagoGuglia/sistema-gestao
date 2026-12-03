@@ -41,7 +41,7 @@ export function StoreInfoBar({
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4 mt-3 mb-2 animate-in fade-in duration-300">
-      <div className="bg-white/90 backdrop-blur-md rounded-2xl border border-gray-100 shadow-2xs p-3 sm:p-3.5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-gray-600">
+      <div className="bg-white/95 backdrop-blur-md rounded-xl border border-slate-200/80 shadow-xs p-3 sm:p-3.5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-600 tabular-nums">
         {/* 1. Horário de Funcionamento */}
         {showHours && hoursText && (
           <div className="flex items-center gap-1.5" title="Horário de Funcionamento">

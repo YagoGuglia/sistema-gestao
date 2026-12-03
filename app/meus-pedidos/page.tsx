@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { CustomerHeader } from "@/components/customer/CustomerHeader";
+import { getBrandContrastColor, resolveBrandColor } from "@/lib/utils";
 import { 
   Store, 
   ShoppingBag, 
@@ -184,7 +185,7 @@ export default async function CustomerPortalPage() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B1120] flex flex-col font-sans">
       <CustomerHeader
         userName={dbUser.name}
         userEmail={dbUser.email || ""}
@@ -193,9 +194,9 @@ export default async function CustomerPortalPage() {
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10">
         {/* Banner de Boas-vindas */}
-        <section className="bg-gradient-to-r from-vitrinia-purple to-purple-800 rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+        <section className="bg-gradient-to-r from-violet-600 to-fuchsia-600 rounded-xl p-6 sm:p-8 text-white shadow-sm shadow-violet-500/20 relative overflow-hidden">
           <div className="relative z-10 max-w-2xl">
-            <span className="text-xs font-bold uppercase tracking-widest bg-white/20 px-3 py-1 rounded-full backdrop-blur-md">
+            <span className="text-xs font-bold uppercase tracking-widest bg-white/20 px-3 py-1 rounded-lg backdrop-blur-md">
               Área do Cliente
             </span>
             <h1 className="text-2xl sm:text-3xl font-black mt-3 tracking-tight">
@@ -214,36 +215,40 @@ export default async function CustomerPortalPage() {
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-vitrinia-purple/10 text-vitrinia-purple flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-violet-50 dark:bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center">
                 <Building2 size={18} />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-gray-900 tracking-tight">Lojas que você acompanha</h2>
-                <p className="text-xs text-gray-500">Acesse com um clique as vitrines onde você já fez pedidos</p>
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Lojas que você acompanha</h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Acesse com um clique as vitrines onde você já fez pedidos</p>
               </div>
             </div>
-            <span className="text-xs font-bold text-gray-500 bg-gray-200/60 px-2.5 py-1 rounded-full">
+            <span className="text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-200/70 dark:bg-white/10 px-2.5 py-1 rounded-lg tabular-nums">
               {stores.length} {stores.length === 1 ? "loja" : "lojas"}
             </span>
           </div>
 
           {stores.length === 0 ? (
-            <div className="bg-white rounded-3xl p-8 border border-gray-100 text-center shadow-xs">
-              <Store className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-              <h3 className="text-sm font-bold text-gray-700">Nenhuma loja visitada ainda</h3>
-              <p className="text-xs text-gray-400 mt-1 max-w-md mx-auto">
+            <div className="bg-white dark:bg-[#0F172A] rounded-xl p-8 border border-slate-200/80 dark:border-white/10 text-center shadow-xs">
+              <Store className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
+              <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200">Nenhuma loja visitada ainda</h3>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 max-w-md mx-auto">
                 Quando você realizar um pedido ou agendamento em qualquer loja da plataforma, ela aparecerá aqui para fácil acesso.
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {stores.map((store) => (
+              {stores.map((store) => {
+                const brandColor = resolveBrandColor(store.primaryColor);
+                const brandContrast = getBrandContrastColor(brandColor);
+
+                return (
                 <div
                   key={store.id}
-                  className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-4 group"
+                  className="bg-white dark:bg-[#0F172A] rounded-xl p-5 border border-slate-200/80 dark:border-white/10 shadow-xs hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-4 group"
                 >
                   <div className="flex items-start gap-3.5">
-                    <div className="w-14 h-14 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
+                    <div className="w-14 h-14 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
                       {store.logoUrl ? (
                         <img
                           src={store.logoUrl}
@@ -251,22 +256,22 @@ export default async function CustomerPortalPage() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <Store className="w-6 h-6 text-vitrinia-purple" />
+                        <Store className="w-6 h-6" style={{ color: brandColor }} />
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="font-bold text-gray-900 text-sm truncate group-hover:text-vitrinia-purple transition">
+                      <h3 className="font-bold tracking-tight text-slate-900 dark:text-white text-sm truncate transition-colors">
                         {store.name}
                       </h3>
-                      <p className="text-[11px] font-mono text-gray-400 truncate">/loja/{store.slug}</p>
-                      <div className="flex items-center gap-2 mt-2 text-[11px] text-gray-500 font-medium">
+                      <p className="text-[11px] font-mono text-slate-400 truncate">/loja/{store.slug}</p>
+                      <div className="flex items-center gap-2 mt-2 text-[11px] text-slate-500 font-medium tabular-nums">
                         {store.totalOrders > 0 && (
-                          <span className="bg-purple-50 text-purple-700 px-2 py-0.5 rounded-md font-bold">
+                          <span className="bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300 px-2 py-0.5 rounded-lg font-bold">
                             {store.totalOrders} {store.totalOrders === 1 ? "pedido" : "pedidos"}
                           </span>
                         )}
                         {store.totalAppointments > 0 && (
-                          <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md font-bold">
+                          <span className="bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded-lg font-bold">
                             {store.totalAppointments} {store.totalAppointments === 1 ? "agendamento" : "agendamentos"}
                           </span>
                         )}
@@ -276,13 +281,15 @@ export default async function CustomerPortalPage() {
 
                   <Link
                     href={`/loja/${store.slug}`}
-                    className="w-full flex items-center justify-center gap-1.5 py-2.5 px-4 bg-purple-50 hover:bg-vitrinia-purple text-vitrinia-purple hover:text-white rounded-xl text-xs font-bold transition duration-150 active:scale-95 shadow-2xs"
+                    className="w-full flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-lg text-xs font-bold transition-all duration-200 hover:brightness-110 active:scale-[0.98] shadow-xs"
+                    style={{ backgroundColor: brandColor, color: brandContrast }}
                   >
                     <span>Acessar Loja</span>
                     <ExternalLink size={13} />
                   </Link>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>
@@ -291,24 +298,24 @@ export default async function CustomerPortalPage() {
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                 <ShoppingBag size={18} />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-gray-900 tracking-tight">Histórico Geral de Pedidos</h2>
-                <p className="text-xs text-gray-500">Acompanhe o status e recibos de todas as suas compras</p>
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Histórico Geral de Pedidos</h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Acompanhe o status e recibos de todas as suas compras</p>
               </div>
             </div>
-            <span className="text-xs font-bold text-gray-500 bg-gray-200/60 px-2.5 py-1 rounded-full">
+            <span className="text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-200/70 dark:bg-white/10 px-2.5 py-1 rounded-lg tabular-nums">
               {orders.length} {orders.length === 1 ? "pedido" : "pedidos"}
             </span>
           </div>
 
           {orders.length === 0 ? (
-            <div className="bg-white rounded-3xl p-8 border border-gray-100 text-center shadow-xs">
-              <ShoppingBag className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-              <h3 className="text-sm font-bold text-gray-700">Nenhum pedido realizado ainda</h3>
-              <p className="text-xs text-gray-400 mt-1 max-w-md mx-auto">
+            <div className="bg-white dark:bg-[#0F172A] rounded-xl p-8 border border-slate-200/80 dark:border-white/10 text-center shadow-xs">
+              <ShoppingBag className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
+              <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200">Nenhum pedido realizado ainda</h3>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 max-w-md mx-auto">
                 Assim que você concluir uma compra em qualquer vitrine Vitrinia, o status em tempo real aparecerá aqui.
               </p>
             </div>
@@ -317,9 +324,10 @@ export default async function CustomerPortalPage() {
               {orders.map((order) => {
                 const storeName = order.tenant?.settings?.companyName || order.tenant?.name || "Loja";
                 const storeSlug = order.tenant?.slug;
+                const brandColor = resolveBrandColor(order.tenant?.settings?.primaryColor);
                 const statusInfo = ORDER_STATUS_LABELS[order.status] || {
                   label: order.status,
-                  color: "bg-gray-100 text-gray-700 border-gray-200",
+                  color: "bg-slate-100 text-slate-700 border-slate-200",
                 };
                 const formattedDate = new Date(order.createdAt).toLocaleDateString("pt-BR", {
                   day: "2-digit",
@@ -332,27 +340,31 @@ export default async function CustomerPortalPage() {
                 return (
                   <div
                     key={order.id}
-                    className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-xs hover:border-purple-200 transition space-y-3"
+                    className="bg-white dark:bg-[#0F172A] rounded-xl p-4 sm:p-5 border border-slate-200/80 dark:border-white/10 shadow-xs hover:shadow-md transition-all duration-200 space-y-3"
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-50 pb-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-white/10 pb-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-purple-50 text-vitrinia-purple flex items-center justify-center font-bold text-xs shrink-0">
+                        <div
+                          className="w-10 h-10 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 tabular-nums"
+                          style={{ backgroundColor: `${brandColor}18`, color: brandColor }}
+                        >
                           #{order.id.slice(0, 6).toUpperCase()}
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-gray-900">{storeName}</span>
+                            <span className="text-sm font-bold text-slate-900 dark:text-white">{storeName}</span>
                             {storeSlug && (
                               <Link
                                 href={`/loja/${storeSlug}`}
-                                className="text-xs text-vitrinia-purple hover:underline inline-flex items-center gap-0.5"
+                                className="hover:underline inline-flex items-center gap-0.5"
+                                style={{ color: brandColor }}
                                 title="Ir para a loja"
                               >
                                 <ExternalLink size={11} />
                               </Link>
                             )}
                           </div>
-                          <span className="text-[11px] text-gray-400 flex items-center gap-1 mt-0.5">
+                          <span className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5 tabular-nums">
                             <Clock size={11} />
                             {formattedDate} · {order.orderType === "DELIVERY" ? "Entrega" : "Retirada"}
                           </span>
@@ -360,7 +372,7 @@ export default async function CustomerPortalPage() {
                       </div>
 
                       <div className="flex items-center gap-2 self-start sm:self-center">
-                        <span className={`text-xs font-bold px-3 py-1 rounded-full border ${statusInfo.color}`}>
+                        <span className={`text-xs font-bold px-3 py-1 rounded-lg border ${statusInfo.color}`}>
                           {statusInfo.label}
                         </span>
                       </div>
@@ -368,32 +380,32 @@ export default async function CustomerPortalPage() {
 
                     {/* Resumo de itens */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                      <div className="text-xs text-gray-600 space-y-0.5 max-w-xl">
+                      <div className="text-xs text-slate-600 dark:text-slate-300 space-y-0.5 max-w-xl">
                         {order.items.slice(0, 3).map((item, idx) => (
                           <p key={idx} className="truncate">
-                            <span className="font-bold text-gray-800">{item.quantity}x</span> {item.product?.name || "Item"}
+                            <span className="font-bold text-slate-800 dark:text-white tabular-nums">{item.quantity}x</span> {item.product?.name || "Item"}
                           </p>
                         ))}
                         {order.items.length > 3 && (
-                          <p className="text-[11px] text-gray-400 italic">
+                          <p className="text-[11px] text-slate-400 tabular-nums">
                             + {order.items.length - 3} outros itens...
                           </p>
                         )}
                       </div>
 
-                      <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0">
+                      <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 border-t border-slate-100 dark:border-white/10 sm:border-t-0 pt-2 sm:pt-0">
                         <div className="text-right">
-                          <span className="text-[10px] text-gray-400 uppercase tracking-wider block font-bold">
+                          <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-bold">
                             Total
                           </span>
-                          <span className="text-base font-black text-gray-900">
+                          <span className="text-base font-black text-slate-900 dark:text-white tabular-nums">
                             R$ {order.totalAmount.toFixed(2).replace(".", ",")}
                           </span>
                         </div>
 
                         <Link
                           href={`/recibo/${order.id}`}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-bold transition active:scale-95"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-bold transition-all duration-200 active:scale-[0.98]"
                           title="Ver recibo do pedido"
                         >
                           <Receipt size={14} />
@@ -413,15 +425,15 @@ export default async function CustomerPortalPage() {
           <section className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center">
                   <Calendar size={18} />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-gray-900 tracking-tight">Meus Agendamentos de Serviços</h2>
-                  <p className="text-xs text-gray-500">Histórico de horários e atendimentos agendados</p>
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Meus Agendamentos de Serviços</h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Histórico de horários e atendimentos agendados</p>
                 </div>
               </div>
-              <span className="text-xs font-bold text-gray-500 bg-gray-200/60 px-2.5 py-1 rounded-full">
+              <span className="text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-200/70 dark:bg-white/10 px-2.5 py-1 rounded-lg tabular-nums">
                 {appointments.length}
               </span>
             </div>
@@ -431,7 +443,7 @@ export default async function CustomerPortalPage() {
                 const storeName = app.tenant?.settings?.companyName || app.tenant?.name || "Loja";
                 const statusInfo = APPOINTMENT_STATUS_LABELS[app.status] || {
                   label: app.status,
-                  color: "bg-gray-100 text-gray-700 border-gray-200",
+                  color: "bg-slate-100 text-slate-700 border-slate-200",
                 };
                 const formattedDate = new Date(app.startTime).toLocaleDateString("pt-BR", {
                   day: "2-digit",
@@ -444,25 +456,25 @@ export default async function CustomerPortalPage() {
                 return (
                   <div
                     key={app.id}
-                    className="bg-white rounded-2xl p-4 border border-gray-100 shadow-xs flex items-center justify-between gap-3"
+                    className="bg-white dark:bg-[#0F172A] rounded-xl p-4 border border-slate-200/80 dark:border-white/10 shadow-xs flex items-center justify-between gap-3"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-gray-900">{storeName}</span>
+                        <span className="text-sm font-bold text-slate-900 dark:text-white">{storeName}</span>
                         {app.tenant?.slug && (
-                          <Link href={`/loja/${app.tenant.slug}`} className="text-vitrinia-purple">
+                          <Link href={`/loja/${app.tenant.slug}`} className="text-violet-600 dark:text-violet-400">
                             <ExternalLink size={12} />
                           </Link>
                         )}
                       </div>
-                      <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1 tabular-nums">
                         <Clock size={12} />
                         {formattedDate}
                         {app.staff?.name && ` · Profissional: ${app.staff.name}`}
                       </p>
                     </div>
 
-                    <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full border shrink-0 ${statusInfo.color}`}>
+                    <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border shrink-0 ${statusInfo.color}`}>
                       {statusInfo.label}
                     </span>
                   </div>

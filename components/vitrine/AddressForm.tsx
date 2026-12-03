@@ -84,10 +84,10 @@ export function AddressForm({ userId, onSuccess, onCancel }: AddressFormProps) {
             key={label}
             type="button"
             onClick={() => setFormData(prev => ({ ...prev, label }))}
-            className={`flex-1 py-2 text-sm font-bold rounded-xl border flex items-center justify-center gap-2 transition-all ${
+            className={`flex-1 py-2 text-sm font-bold rounded-lg border flex items-center justify-center gap-2 transition-all ${
               formData.label === label 
                 ? 'bg-vitrinia-purple text-white border-vitrinia-purple shadow-sm' 
-                : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
             }`}
           >
             {label === "Casa" ? <Home size={16} /> : label === "Trabalho" ? <Briefcase size={16} /> : <MapPin size={16} />}
@@ -97,7 +97,7 @@ export function AddressForm({ userId, onSuccess, onCancel }: AddressFormProps) {
       </div>
 
       <div>
-        <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">CEP *</label>
+        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">CEP *</label>
         <div className="relative">
           <input
             type="text"
@@ -107,9 +107,9 @@ export function AddressForm({ userId, onSuccess, onCancel }: AddressFormProps) {
             value={formData.zipCode}
             onChange={(e) => setFormData(prev => ({ ...prev, zipCode: e.target.value }))}
             onBlur={handleCepBlur}
-            className="w-full pl-3 pr-10 py-3 border border-gray-200 rounded-xl outline-none focus:border-vitrinia-purple bg-gray-50 font-medium text-sm transition-all"
+            className="w-full pl-3 pr-10 py-2.5 border border-slate-200 rounded-lg outline-none focus:border-vitrinia-purple focus-visible:ring-2 focus-visible:ring-violet-500/30 bg-slate-50 focus:bg-white font-medium text-sm transition-all"
           />
-          <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
             {loadingCep ? <Loader2 size={18} className="animate-spin" /> : <Search size={18} />}
           </div>
         </div>
@@ -117,58 +117,58 @@ export function AddressForm({ userId, onSuccess, onCancel }: AddressFormProps) {
 
       <div className="grid grid-cols-3 gap-3">
         <div className="col-span-2">
-          <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Rua *</label>
+          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Rua *</label>
           <input
             type="text"
             required
             value={formData.street}
             onChange={(e) => setFormData(prev => ({ ...prev, street: e.target.value }))}
-            className="w-full px-3 py-3 border border-gray-200 rounded-xl outline-none focus:border-vitrinia-purple bg-gray-50 font-medium text-sm transition-all"
+            className="w-full px-3 py-2.5 border border-slate-200 rounded-lg outline-none focus:border-vitrinia-purple focus-visible:ring-2 focus-visible:ring-violet-500/30 bg-slate-50 focus:bg-white font-medium text-sm transition-all"
           />
         </div>
         <div className="col-span-1">
-          <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Número *</label>
+          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Número *</label>
           <input
             type="text"
             required
             value={formData.number}
             onChange={(e) => setFormData(prev => ({ ...prev, number: e.target.value }))}
-            className="w-full px-3 py-3 border border-gray-200 rounded-xl outline-none focus:border-vitrinia-purple bg-gray-50 font-medium text-sm transition-all"
+            className="w-full px-3 py-2.5 border border-slate-200 rounded-lg outline-none focus:border-vitrinia-purple focus-visible:ring-2 focus-visible:ring-violet-500/30 bg-slate-50 focus:bg-white font-medium text-sm transition-all"
           />
         </div>
       </div>
 
       <div>
-        <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Complemento</label>
+        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Complemento</label>
         <input
           type="text"
           placeholder="Apto, Bloco, Casa 2..."
           value={formData.complement}
           onChange={(e) => setFormData(prev => ({ ...prev, complement: e.target.value }))}
-          className="w-full px-3 py-3 border border-gray-200 rounded-xl outline-none focus:border-vitrinia-purple bg-gray-50 font-medium text-sm transition-all"
+          className="w-full px-3 py-2.5 border border-slate-200 rounded-lg outline-none focus:border-vitrinia-purple focus-visible:ring-2 focus-visible:ring-violet-500/30 bg-slate-50 focus:bg-white font-medium text-sm transition-all"
         />
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Bairro *</label>
+          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Bairro *</label>
           <input
             type="text"
             required
             value={formData.neighborhood}
             onChange={(e) => setFormData(prev => ({ ...prev, neighborhood: e.target.value }))}
-            className="w-full px-3 py-3 border border-gray-200 rounded-xl outline-none focus:border-vitrinia-purple bg-gray-50 font-medium text-sm transition-all"
+            className="w-full px-3 py-2.5 border border-slate-200 rounded-lg outline-none focus:border-vitrinia-purple focus-visible:ring-2 focus-visible:ring-violet-500/30 bg-slate-50 focus:bg-white font-medium text-sm transition-all"
           />
         </div>
         <div>
-          <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Cidade / UF *</label>
+          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Cidade / UF *</label>
           <div className="flex gap-2">
             <input
               type="text"
               required
               value={formData.city}
               onChange={(e) => setFormData(prev => ({ ...prev, city: e.target.value }))}
-              className="w-full px-3 py-3 border border-gray-200 rounded-xl outline-none focus:border-vitrinia-purple bg-gray-50 font-medium text-sm transition-all"
+              className="w-full px-3 py-2.5 border border-slate-200 rounded-lg outline-none focus:border-vitrinia-purple focus-visible:ring-2 focus-visible:ring-violet-500/30 bg-slate-50 focus:bg-white font-medium text-sm transition-all"
             />
             <input
               type="text"
@@ -176,7 +176,7 @@ export function AddressForm({ userId, onSuccess, onCancel }: AddressFormProps) {
               maxLength={2}
               value={formData.state}
               onChange={(e) => setFormData(prev => ({ ...prev, state: e.target.value.toUpperCase() }))}
-              className="w-16 px-2 py-3 border border-gray-200 rounded-xl outline-none focus:border-vitrinia-purple bg-gray-50 font-bold text-sm text-center transition-all"
+              className="w-16 px-2 py-2.5 border border-slate-200 rounded-lg outline-none focus:border-vitrinia-purple focus-visible:ring-2 focus-visible:ring-violet-500/30 bg-slate-50 focus:bg-white font-bold text-sm text-center transition-all"
             />
           </div>
         </div>
@@ -187,23 +187,23 @@ export function AddressForm({ userId, onSuccess, onCancel }: AddressFormProps) {
           type="checkbox"
           checked={formData.isDefault}
           onChange={(e) => setFormData(prev => ({ ...prev, isDefault: e.target.checked }))}
-          className="w-4 h-4 text-vitrinia-purple rounded border-gray-300 focus:ring-vitrinia-purple"
+          className="w-4 h-4 text-vitrinia-purple rounded border-slate-300 focus:ring-vitrinia-purple"
         />
-        <span className="text-sm font-medium text-gray-700">Tornar este endereço padrão</span>
+        <span className="text-sm font-medium text-slate-700">Tornar este endereço padrão</span>
       </label>
 
       <div className="flex gap-3 pt-4">
         <button
           type="button"
           onClick={onCancel}
-          className="flex-1 py-3 text-sm font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition"
+          className="flex-1 py-2.5 text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={saving}
-          className="flex-1 py-3 text-sm font-bold text-white bg-vitrinia-purple hover:bg-vitrinia-purple/90 rounded-xl shadow-lg shadow-vitrinia-purple/20 transition flex items-center justify-center gap-2"
+          className="flex-1 py-2.5 text-sm font-bold text-white bg-vitrinia-purple hover:bg-vitrinia-purple/90 rounded-lg shadow-sm transition-all active:scale-[0.98] flex items-center justify-center gap-2"
         >
           {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : "Salvar Endereço"}
         </button>

@@ -28,3 +28,16 @@ export function resolveBrandColor(color?: string | null, fallback = "#6D28D9"): 
   if (luminance > 0.82) return fallback;
   return `#${hex}`;
 }
+
+/**
+ * Calcula a cor de texto com melhor contraste (#0F172A ou #FFFFFF)
+ * sobre a cor primária personalizada do lojista.
+ */
+export function getBrandContrastColor(color?: string | null): "#0F172A" | "#FFFFFF" {
+  const safeHex = resolveBrandColor(color).replace("#", "");
+  const r = parseInt(safeHex.slice(0, 2), 16);
+  const g = parseInt(safeHex.slice(2, 4), 16);
+  const b = parseInt(safeHex.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.62 ? "#0F172A" : "#FFFFFF";
+}

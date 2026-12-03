@@ -121,20 +121,20 @@ export function ReceiptViewer({
             <div />
           )}
 
-          <span className={`text-xs font-bold px-3 py-1 rounded-full border ${statusInfo.color}`}>
+          <span className={`text-xs font-bold px-3 py-1 rounded-lg border ${statusInfo.color}`}>
             {statusInfo.label}
           </span>
         </div>
 
         {/* Banner de Sucesso pós-checkout */}
         {justOrdered && (
-          <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+          <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 rounded-xl p-4 flex items-center gap-3 animate-in fade-in">
+            <div className="w-10 h-10 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
               <Check className="w-6 h-6" />
             </div>
             <div>
               <h4 className="font-bold text-sm text-white">Pedido Realizado com Sucesso!</h4>
-              <p className="text-xs text-emerald-200/80">
+              <p className="text-xs text-emerald-200/80 tabular-nums">
                 Seu pedido #{shortCode} foi registrado. Acompanhe abaixo pelo WhatsApp.
               </p>
             </div>
@@ -147,22 +147,22 @@ export function ReceiptViewer({
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full flex items-center justify-center gap-3 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-4 px-6 rounded-2xl shadow-xl shadow-emerald-500/20 transition active:scale-[0.98] text-base group"
+            className="w-full flex items-center justify-center gap-3 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3.5 px-6 rounded-lg shadow-lg shadow-emerald-500/20 transition-all duration-200 active:scale-[0.98] text-base group"
           >
-            <MessageCircle className="w-6 h-6 group-hover:scale-110 transition-transform" />
+            <MessageCircle className="w-5 h-5 group-hover:scale-110 transition-transform" />
             <span>Acompanhar Pedido pelo WhatsApp</span>
           </a>
         )}
 
         {/* Card do Comprovante */}
-        <div className="w-full bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+        <div className="w-full bg-white rounded-xl shadow-2xl border border-white/10 overflow-hidden flex flex-col">
           
           {/* Barra de Ações Rápidas */}
-          <div className="bg-gray-900 text-white p-3.5 flex flex-wrap items-center justify-center gap-2.5 border-b border-gray-800 shrink-0">
+          <div className="bg-slate-900 text-white p-3.5 flex flex-wrap items-center justify-center gap-2.5 border-b border-slate-800 shrink-0">
             <button 
               onClick={handleDownload}
               disabled={loadingAction}
-              className="flex items-center gap-1.5 bg-gray-800 hover:bg-gray-700 px-3.5 py-2 rounded-xl text-xs font-bold transition active:scale-95 disabled:opacity-50"
+              className="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-lg text-xs font-bold transition-all active:scale-[0.98] disabled:opacity-50"
             >
               <Download size={14} />
               Baixar
@@ -171,7 +171,7 @@ export function ReceiptViewer({
             <button 
               onClick={handleShareOrCopyImage}
               disabled={loadingAction}
-              className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 px-3.5 py-2 rounded-xl text-xs font-bold transition active:scale-95 disabled:opacity-50"
+              className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 px-3.5 py-2 rounded-lg text-xs font-bold transition-all active:scale-[0.98] disabled:opacity-50"
             >
               {copiedImage ? <Check size={14} /> : <Share2 size={14} />}
               {copiedImage ? "Copiado!" : "Compartilhar"}
@@ -180,7 +180,7 @@ export function ReceiptViewer({
             <Link
               href={`/recibo/${orderId}/termica`}
               target="_blank"
-              className="flex items-center gap-1.5 bg-gray-800 hover:bg-gray-700 px-3.5 py-2 rounded-xl text-xs font-bold transition active:scale-95 text-white"
+              className="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-lg text-xs font-bold transition-all active:scale-[0.98] text-white"
             >
               <Printer size={14} />
               Imprimir Térmica 58mm
@@ -189,7 +189,7 @@ export function ReceiptViewer({
             <button 
               onClick={handleCopyLink}
               disabled={loadingAction}
-              className="flex items-center gap-1.5 bg-gray-800 hover:bg-gray-700 px-3.5 py-2 rounded-xl text-xs font-bold transition active:scale-95 disabled:opacity-50"
+              className="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-lg text-xs font-bold transition-all active:scale-[0.98] disabled:opacity-50"
             >
               {copiedLink ? <Check size={14} className="text-green-400" /> : <LinkIcon size={14} />}
               {copiedLink ? "Copiado" : "Copiar Link"}

@@ -68,7 +68,7 @@ export function StoreHeader({
         {/* Barra Superior Flutuante (Navbar com Ações) */}
         <div className="relative z-10 w-full px-4 py-3 sm:px-6 flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <div className="font-black text-sm tracking-wider bg-white/20 backdrop-blur-md text-white w-8 h-8 rounded-xl flex items-center justify-center shadow-xs">
+            <div className="font-black text-sm tracking-wider bg-white/20 backdrop-blur-md text-white w-8 h-8 rounded-lg flex items-center justify-center shadow-xs border border-white/15">
               V
             </div>
             <span className="font-extrabold text-xs tracking-tight text-white/95 drop-shadow-xs">
@@ -82,7 +82,7 @@ export function StoreHeader({
                 href={whatsappHelpUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-full transition shadow-sm active:scale-95"
+                className="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition-all duration-200 shadow-sm active:scale-[0.98]"
                 title="Acompanhar pelo WhatsApp"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
@@ -94,7 +94,7 @@ export function StoreHeader({
               <div className="relative">
                 <button
                   onClick={() => setShowMenu(!showMenu)}
-                  className="flex items-center gap-1.5 bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-full text-xs font-bold transition backdrop-blur-md active:scale-95"
+                  className="flex items-center gap-1.5 bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 backdrop-blur-md border border-white/15 active:scale-[0.98]"
                 >
                   <User className="w-3.5 h-3.5" />
                   <span className="truncate max-w-[100px]">Olá, {firstName}</span>
@@ -106,8 +106,8 @@ export function StoreHeader({
                       className="fixed inset-0 z-30"
                       onClick={() => setShowMenu(false)}
                     />
-                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-40 text-gray-800 text-xs font-semibold animate-in fade-in slide-in-from-top-2 duration-150">
-                      <div className="px-3 py-2 border-b border-gray-100 text-gray-400 font-normal">
+                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-200/80 py-2 z-40 text-gray-800 text-xs font-semibold animate-in fade-in slide-in-from-top-2 duration-150">
+                      <div className="px-3 py-2 border-b border-slate-100 text-gray-400 font-normal">
                         Conectado como <strong className="text-gray-700 block truncate">{customer?.name}</strong>
                       </div>
                       <button
@@ -115,7 +115,7 @@ export function StoreHeader({
                           setShowMenu(false);
                           openOrdersModal();
                         }}
-                        className="w-full text-left px-4 py-2.5 hover:bg-gray-50 flex items-center gap-2 text-gray-700 font-bold"
+                        className="w-full text-left px-4 py-2.5 hover:bg-slate-50 flex items-center gap-2 text-gray-700 font-bold transition-colors"
                       >
                         <Package className="w-4 h-4 text-vitrinia-purple" />
                         Meus Pedidos
@@ -125,7 +125,7 @@ export function StoreHeader({
                           setShowMenu(false);
                           logout();
                         }}
-                        className="w-full text-left px-4 py-2.5 hover:bg-red-50 text-red-600 flex items-center gap-2 font-bold"
+                        className="w-full text-left px-4 py-2.5 hover:bg-red-50 text-red-600 flex items-center gap-2 font-bold transition-colors"
                       >
                         <LogOut className="w-4 h-4" />
                         Sair
@@ -137,7 +137,7 @@ export function StoreHeader({
             ) : (
               <button
                 onClick={() => openLoginModal()}
-                className="flex items-center gap-1.5 bg-white/95 hover:bg-white text-gray-900 px-3.5 py-1.5 rounded-full text-xs font-bold transition shadow-sm active:scale-95"
+                className="flex items-center gap-1.5 bg-white/95 hover:bg-white text-gray-900 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 shadow-sm active:scale-[0.98]"
               >
                 <User className="w-3.5 h-3.5 text-vitrinia-purple" />
                 <span>Entrar</span>
@@ -185,12 +185,12 @@ export function StoreHeader({
           {/* Status Aberto/Fechado */}
           <div className="mt-2.5">
             {isOpen ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/90 text-white shadow-xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/95 text-white shadow-xs">
                 <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
                 Aberto agora
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-red-500/90 text-white shadow-xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-bold bg-red-500/95 text-white shadow-xs">
                 <span className="w-2 h-2 rounded-full bg-white" />
                 Fechado no momento
               </span>

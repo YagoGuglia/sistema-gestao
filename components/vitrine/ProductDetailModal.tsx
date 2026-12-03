@@ -13,6 +13,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { BookingCalendarPicker } from "./BookingCalendarPicker";
+import { getBrandContrastColor } from "@/lib/utils";
 
 export interface StoreProductItem {
   id: string;
@@ -121,11 +122,11 @@ export function ProductDetailModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden"
+        className="bg-white w-full sm:max-w-lg rounded-t-xl sm:rounded-xl border border-slate-200/80 shadow-2xl max-h-[92vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Foto Ampliada */}
-        <div className="relative w-full h-56 sm:h-64 bg-gray-100 shrink-0 flex items-center justify-center overflow-hidden">
+        <div className="relative w-full h-56 sm:h-64 bg-slate-100 shrink-0 flex items-center justify-center overflow-hidden">
           {product.image ? (
             <img
               src={product.image}
@@ -148,13 +149,13 @@ export function ProductDetailModal({
             type="button"
             onClick={onClose}
             aria-label="Fechar detalhes"
-            className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm text-gray-700 hover:bg-white shadow-md flex items-center justify-center transition"
+            className="absolute top-4 right-4 w-9 h-9 rounded-lg bg-white/95 backdrop-blur-sm text-slate-700 hover:bg-white shadow-md flex items-center justify-center transition-colors border border-slate-200/60"
           >
             <X className="w-5 h-5" />
           </button>
 
           {isService && (
-            <span className="absolute bottom-3 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur-sm text-xs font-bold text-gray-800 shadow-sm">
+            <span className="absolute bottom-3 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/95 backdrop-blur-sm text-xs font-bold text-slate-800 shadow-xs border border-slate-200/60 tabular-nums">
               <Clock className="w-3.5 h-3.5" style={{ color: primaryColor }} />
               Duração: {durationMin} min
             </span>
@@ -165,18 +166,18 @@ export function ProductDetailModal({
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
           <div>
             <div className="flex items-start justify-between gap-3">
-              <h2 className="text-xl font-black text-gray-900 leading-tight">
+              <h2 className="text-xl font-black tracking-tight text-slate-900 leading-tight">
                 {product.name}
               </h2>
               <span
-                className="text-xl font-black shrink-0"
+                className="text-xl font-black shrink-0 tabular-nums"
                 style={{ color: primaryColor }}
               >
                 {fmtBrl(product.price)}
               </span>
             </div>
             {product.description && (
-              <p className="text-sm text-gray-600 mt-2 leading-relaxed whitespace-pre-line">
+              <p className="text-sm text-slate-600 mt-2 leading-relaxed whitespace-pre-line">
                 {product.description}
               </p>
             )}
@@ -187,14 +188,14 @@ export function ProductDetailModal({
             <div className="space-y-4">
               {staffList.length > 0 && (
                 <div className="space-y-1.5">
-                  <label className="text-xs font-black text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
+                  <label className="text-xs font-black text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
                     <User className="w-3.5 h-3.5" style={{ color: primaryColor }} />
                     Profissional (Opcional)
                   </label>
                   <select
                     value={selectedStaffId}
                     onChange={(e) => setSelectedStaffId(e.target.value)}
-                    className="w-full p-3 border border-gray-200 rounded-2xl text-sm font-medium bg-gray-50 focus:bg-white outline-none transition"
+                    className="w-full p-3 border border-slate-200 rounded-lg text-sm font-medium bg-slate-50 focus:bg-white focus:border-slate-300 focus-visible:ring-2 focus-visible:ring-slate-400/30 outline-none transition-all"
                   >
                     <option value="">Qualquer profissional disponível</option>
                     {staffList.map((st) => (
@@ -209,6 +210,7 @@ export function ProductDetailModal({
               <BookingCalendarPicker
                 slug={slug}
                 durationMin={durationMin}
+                primaryColor={primaryColor}
                 value={scheduledAt}
                 onChange={(val) => {
                   setScheduledAt(val);
@@ -220,8 +222,8 @@ export function ProductDetailModal({
 
           {/* Campo de Observação */}
           <div className="space-y-1.5">
-            <label className="text-xs font-black text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
-              <MessageSquare className="w-3.5 h-3.5 text-gray-400" />
+            <label className="text-xs font-black text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+              <MessageSquare className="w-3.5 h-3.5 text-slate-400" />
               Observação (opcional)
             </label>
             <textarea
@@ -233,12 +235,12 @@ export function ProductDetailModal({
                   ? "Ex: Preferência de atendimento, detalhes do serviço..."
                   : "Ex: Sem cebola, cor azul, embalagem para presente..."
               }
-              className="w-full p-3 border border-gray-200 rounded-2xl text-sm bg-gray-50 focus:bg-white focus:border-gray-300 outline-none resize-none transition"
+              className="w-full p-3 border border-slate-200 rounded-lg text-sm bg-slate-50 focus:bg-white focus:border-slate-300 focus-visible:ring-2 focus-visible:ring-slate-400/30 outline-none resize-none transition-all"
             />
           </div>
 
           {errorMsg && (
-            <div className="p-3 bg-red-50 border border-red-100 rounded-2xl flex items-center gap-2 text-xs font-semibold text-red-600">
+            <div className="p-3 bg-red-50 border border-red-100 rounded-lg flex items-center gap-2 text-xs font-semibold text-red-600">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
@@ -246,23 +248,23 @@ export function ProductDetailModal({
         </div>
 
         {/* Rodapé fixo: Quantidade + Botão Adicionar */}
-        <div className="p-4 sm:p-5 border-t border-gray-100 bg-white flex items-center gap-3 shrink-0">
-          <div className="flex items-center border border-gray-200 rounded-2xl h-12 px-1 bg-gray-50">
+        <div className="p-4 sm:p-5 border-t border-slate-100 bg-white flex items-center gap-3 shrink-0">
+          <div className="flex items-center border border-slate-200 rounded-lg h-12 px-1 bg-slate-50">
             <button
               type="button"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              className="w-9 h-10 flex items-center justify-center text-gray-600 hover:text-gray-900 transition"
+              className="w-9 h-10 flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors"
               aria-label="Diminuir quantidade"
             >
               <Minus className="w-4 h-4" />
             </button>
-            <span className="w-8 text-center text-sm font-black text-gray-900">
+            <span className="w-8 text-center text-sm font-black text-slate-900 tabular-nums">
               {quantity}
             </span>
             <button
               type="button"
               onClick={() => setQuantity((q) => q + 1)}
-              className="w-9 h-10 flex items-center justify-center text-gray-600 hover:text-gray-900 transition"
+              className="w-9 h-10 flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors"
               aria-label="Aumentar quantidade"
             >
               <Plus className="w-4 h-4" />
@@ -272,15 +274,15 @@ export function ProductDetailModal({
           <button
             type="button"
             onClick={handleConfirm}
-            className="flex-1 h-12 rounded-2xl text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg hover:brightness-95 active:scale-[0.98] transition px-4"
-            style={{ backgroundColor: primaryColor }}
+            className="flex-1 h-12 rounded-lg font-bold text-sm flex items-center justify-center gap-2 shadow-sm hover:brightness-95 active:scale-[0.98] transition-all duration-200 px-4"
+            style={{ backgroundColor: primaryColor, color: getBrandContrastColor(primaryColor) }}
           >
             {isService ? (
               <CalendarPlus className="w-4 h-4 shrink-0" />
             ) : (
               <ShoppingBag className="w-4 h-4 shrink-0" />
             )}
-            <span className="truncate">
+            <span className="truncate tabular-nums">
               {isService ? "Agendar" : "Adicionar à Sacola"} • {fmtBrl(totalPrice)}
             </span>
           </button>

@@ -158,15 +158,15 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
           <form id="checkout-form" onSubmit={handleCheckout} className="space-y-6">
             
             {/* Seção de Login / Identificação do Cliente */}
-            <section className="bg-white p-5 lg:p-8 rounded-3xl shadow-sm border border-gray-100 space-y-4">
+            <section className="bg-white p-5 lg:p-8 rounded-xl shadow-xs border border-slate-200/80 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
                     <User className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="font-bold text-gray-900 text-lg">Seus Dados</h2>
-                    <p className="text-xs text-gray-500">Para identificarmos seu pedido</p>
+                    <h2 className="font-bold tracking-tight text-slate-900 text-lg">Seus Dados</h2>
+                    <p className="text-xs text-slate-500">Para identificarmos seu pedido</p>
                   </div>
                 </div>
 
@@ -174,7 +174,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
                   <button
                     type="button"
                     onClick={logout}
-                    className="flex items-center gap-1 text-xs font-bold text-gray-400 hover:text-red-500 transition"
+                    className="flex items-center gap-1 text-xs font-bold text-slate-400 hover:text-red-500 transition-colors"
                     title="Trocar de conta"
                   >
                     <LogOut className="w-4 h-4" />
@@ -184,7 +184,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
               </div>
 
               {isLoggedIn ? (
-                <div className="p-4 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl flex items-center gap-3">
+                <div className="p-4 bg-emerald-50/70 border border-emerald-200/80 rounded-xl flex items-center gap-3">
                   <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
                   <div className="text-sm flex-1">
                     <p className="text-emerald-900 font-bold">
@@ -197,7 +197,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <div className="p-3 bg-amber-50 border border-amber-200 rounded-2xl text-xs font-medium text-amber-800 flex items-start gap-2">
+                  <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs font-medium text-amber-800 flex items-start gap-2">
                     <AlertCircle className="w-5 h-5 shrink-0 text-amber-600" />
                     <span>
                       Para finalizar seu pedido, você precisa estar logado com sua conta Google.
@@ -206,7 +206,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
                   <button
                     type="button"
                     onClick={loginWithGoogle}
-                    className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-white border-2 border-gray-200 rounded-xl font-bold text-gray-700 hover:border-gray-300 hover:bg-gray-50 transition-all shadow-sm"
+                    className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-white border border-slate-200 rounded-lg font-bold text-slate-700 hover:border-slate-300 hover:bg-slate-50 transition-all duration-200 shadow-xs active:scale-[0.98]"
                   >
                     <svg className="w-5 h-5" viewBox="0 0 24 24">
                       <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -226,9 +226,9 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
 
         {/* Lado Direito: Resumo do Pedido e Logística */}
         <div className="md:col-span-1">
-          <div className="bg-[#111827] text-white p-5 lg:p-6 rounded-3xl shadow-2xl md:sticky md:top-6 flex flex-col justify-between min-h-[400px]">
+          <div className="bg-[#0F172A] text-white p-5 lg:p-6 rounded-xl border border-white/10 shadow-2xl md:sticky md:top-6 flex flex-col justify-between min-h-[400px]">
             <div>
-              <h3 className="text-xl font-bold flex items-center gap-2 mb-6">
+              <h3 className="text-xl font-bold tracking-tight flex items-center gap-2 mb-6">
                 <div className="w-8 h-8 rounded-lg bg-vitrinia-purple/20 text-vitrinia-purple flex items-center justify-center">🛍️</div>
                 Sua Sacola
               </h3>
@@ -243,7 +243,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
                         )}
                         <div>
                           <p className="font-bold text-sm tracking-wide text-gray-100">{item.name}</p>
-                          <p className="text-xs text-vitrinia-purple font-bold">R$ {item.price.toFixed(2)}</p>
+                          <p className="text-xs text-vitrinia-purple font-bold tabular-nums">R$ {item.price.toFixed(2)}</p>
                         </div>
                       </div>
                       <button onClick={() => removeFromCart(item.id)} className="text-gray-500 hover:text-red-400 transition p-1">
@@ -254,7 +254,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
                     <div className="flex items-center gap-3">
                       <div className="flex items-center bg-gray-800 rounded-lg p-1 shadow-inner w-fit">
                         <button type="button" onClick={() => updateQuantity(item.id, item.observation || "", Math.max(1, item.quantity - 1))} className="w-7 h-7 flex items-center justify-center text-gray-400 hover:text-white transition bg-gray-700/50 rounded-md font-bold">-</button>
-                        <span className="text-sm font-black w-8 text-center">{item.quantity}</span>
+                        <span className="text-sm font-black w-8 text-center tabular-nums">{item.quantity}</span>
                         <button type="button" onClick={() => updateQuantity(item.id, item.observation || "", item.quantity + 1)} className="w-7 h-7 flex items-center justify-center text-gray-400 hover:text-white transition bg-gray-700/50 rounded-md font-bold">+</button>
                       </div>
                       
@@ -281,14 +281,14 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
                   <button 
                     type="button"
                     onClick={() => setOrderType("RETIRADA")}
-                    className={`py-2.5 text-xs font-bold rounded-xl transition border ${orderType === "RETIRADA" ? 'bg-vitrinia-purple text-white border-vitrinia-purple shadow-lg shadow-vitrinia-purple/20' : 'bg-gray-800 text-gray-400 border-gray-700 hover:text-white hover:border-gray-600'}`}
+                    className={`py-2.5 text-xs font-bold rounded-lg transition border ${orderType === "RETIRADA" ? 'bg-vitrinia-purple text-white border-vitrinia-purple shadow-lg shadow-vitrinia-purple/20' : 'bg-gray-800 text-gray-400 border-gray-700 hover:text-white hover:border-gray-600'}`}
                   >
                     Vou Retirar
                   </button>
                   <button 
                     type="button"
                     onClick={() => setOrderType("DELIVERY")}
-                    className={`py-2.5 text-xs font-bold rounded-xl transition border ${orderType === "DELIVERY" ? 'bg-vitrinia-purple text-white border-vitrinia-purple shadow-lg shadow-vitrinia-purple/20' : 'bg-gray-800 text-gray-400 border-gray-700 hover:text-white hover:border-gray-600'}`}
+                    className={`py-2.5 text-xs font-bold rounded-lg transition border ${orderType === "DELIVERY" ? 'bg-vitrinia-purple text-white border-vitrinia-purple shadow-lg shadow-vitrinia-purple/20' : 'bg-gray-800 text-gray-400 border-gray-700 hover:text-white hover:border-gray-600'}`}
                   >
                     Entrega
                   </button>
@@ -297,7 +297,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
 
               {/* Endereço Delivery (só mostra se for delivery) */}
               {orderType === 'DELIVERY' && (
-                <div className="space-y-3 bg-gray-800 p-4 rounded-2xl border border-gray-700 animate-in fade-in">
+                <div className="space-y-3 bg-gray-800 p-4 rounded-xl border border-gray-700 animate-in fade-in">
                   <div className="flex items-center justify-between mb-2">
                     <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">Endereço de Entrega</label>
                   </div>
@@ -305,7 +305,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
                   {customer?.addresses && customer.addresses.length > 0 ? (
                     <div className="space-y-2">
                       {customer.addresses.map((addr: any) => (
-                        <label key={addr.id} className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition ${selectedAddressId === addr.id ? 'bg-vitrinia-purple/10 border-vitrinia-purple' : 'bg-gray-900 border-gray-700 hover:border-gray-600'}`}>
+                        <label key={addr.id} className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition ${selectedAddressId === addr.id ? 'bg-vitrinia-purple/10 border-vitrinia-purple' : 'bg-gray-900 border-gray-700 hover:border-gray-600'}`}>
                           <input 
                             type="radio" 
                             name="address" 
@@ -365,14 +365,14 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
               )}
 
               {/* Pagamento */}
-              <div className="bg-gray-800 p-4 rounded-2xl border border-gray-700">
+              <div className="bg-gray-800 p-4 rounded-xl border border-gray-700">
                 <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Pagamento</label>
                 
                 <div className="grid grid-cols-2 gap-2 mb-3">
                   <button 
                     type="button"
                     onClick={() => setPaymentTiming("NOW_PIX")}
-                    className={`py-2 text-xs font-bold rounded-xl transition border ${paymentTiming === "NOW_PIX" ? 'bg-vitrinia-purple text-white border-vitrinia-purple' : 'bg-gray-900 text-gray-400 border-gray-700 hover:text-white'}`}
+                    className={`py-2 text-xs font-bold rounded-lg transition border ${paymentTiming === "NOW_PIX" ? 'bg-vitrinia-purple text-white border-vitrinia-purple' : 'bg-gray-900 text-gray-400 border-gray-700 hover:text-white'}`}
                   >
                     Pagar Agora (Pix)
                   </button>
@@ -382,14 +382,14 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
                       setPaymentTiming("ON_SITE");
                       if (paymentMethod === "PIX") setPaymentMethod("MONEY"); // muda o default se trocar
                     }}
-                    className={`py-2 text-xs font-bold rounded-xl transition border ${paymentTiming === "ON_SITE" ? 'bg-vitrinia-purple text-white border-vitrinia-purple' : 'bg-gray-900 text-gray-400 border-gray-700 hover:text-white'}`}
+                    className={`py-2 text-xs font-bold rounded-lg transition border ${paymentTiming === "ON_SITE" ? 'bg-vitrinia-purple text-white border-vitrinia-purple' : 'bg-gray-900 text-gray-400 border-gray-700 hover:text-white'}`}
                   >
                     Pagar {orderType === 'DELIVERY' ? 'na Entrega' : 'na Retirada'}
                   </button>
                 </div>
 
                 {paymentTiming === "NOW_PIX" && (
-                  <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
+                  <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
                     <p className="text-xs text-emerald-400 font-medium text-center">
                       O código Pix (Copia e Cola) e o QR Code serão gerados na próxima tela.
                     </p>
@@ -403,28 +403,28 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
                       <button 
                         type="button"
                         onClick={() => setPaymentMethod("MONEY")}
-                        className={`py-2 text-xs font-bold rounded-xl transition border ${paymentMethod === "MONEY" ? 'bg-gray-700 text-white border-gray-500' : 'bg-gray-900 text-gray-400 border-gray-700 hover:text-white'}`}
+                        className={`py-2 text-xs font-bold rounded-lg transition border ${paymentMethod === "MONEY" ? 'bg-gray-700 text-white border-gray-500' : 'bg-gray-900 text-gray-400 border-gray-700 hover:text-white'}`}
                       >
                         Dinheiro
                       </button>
                       <button 
                         type="button"
                         onClick={() => setPaymentMethod("CARD_CREDIT")}
-                        className={`py-2 text-xs font-bold rounded-xl transition border ${paymentMethod === "CARD_CREDIT" ? 'bg-gray-700 text-white border-gray-500' : 'bg-gray-900 text-gray-400 border-gray-700 hover:text-white'}`}
+                        className={`py-2 text-xs font-bold rounded-lg transition border ${paymentMethod === "CARD_CREDIT" ? 'bg-gray-700 text-white border-gray-500' : 'bg-gray-900 text-gray-400 border-gray-700 hover:text-white'}`}
                       >
                         Cartão (Crédito)
                       </button>
                       <button 
                         type="button"
                         onClick={() => setPaymentMethod("CARD_DEBIT")}
-                        className={`py-2 text-xs font-bold rounded-xl transition border ${paymentMethod === "CARD_DEBIT" ? 'bg-gray-700 text-white border-gray-500' : 'bg-gray-900 text-gray-400 border-gray-700 hover:text-white'}`}
+                        className={`py-2 text-xs font-bold rounded-lg transition border ${paymentMethod === "CARD_DEBIT" ? 'bg-gray-700 text-white border-gray-500' : 'bg-gray-900 text-gray-400 border-gray-700 hover:text-white'}`}
                       >
                         Cartão (Débito)
                       </button>
                       <button 
                         type="button"
                         onClick={() => setPaymentMethod("PIX")}
-                        className={`py-2 text-xs font-bold rounded-xl transition border ${paymentMethod === "PIX" ? 'bg-gray-700 text-white border-gray-500' : 'bg-gray-900 text-gray-400 border-gray-700 hover:text-white'}`}
+                        className={`py-2 text-xs font-bold rounded-lg transition border ${paymentMethod === "PIX" ? 'bg-gray-700 text-white border-gray-500' : 'bg-gray-900 text-gray-400 border-gray-700 hover:text-white'}`}
                       >
                         Pix
                       </button>
@@ -447,7 +447,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
 
               {/* Agendamento no Sidebar */}
               {isSchedulingEnabled && (
-                <div className="bg-gray-800 p-4 rounded-2xl border border-gray-700">
+                <div className="bg-gray-800 p-4 rounded-xl border border-gray-700">
                   <div className="flex items-center justify-between mb-2">
                     <label className="text-sm font-bold text-gray-200">Deseja agendar?</label>
                     <button
@@ -476,7 +476,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
               )}
 
               {error && (
-                <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl text-xs font-bold flex items-start gap-2">
+                <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-400 rounded-lg text-xs font-bold flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{error}</span>
                 </div>
@@ -486,14 +486,14 @@ export default function CheckoutPage({ params }: { params: Promise<{ slug: strin
               <div className="pt-2">
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-gray-400 font-bold text-sm">Total do Pedido</span>
-                  <span className="text-3xl font-black text-white tracking-tight">R$ {cartTotal.toFixed(2)}</span>
+                  <span className="text-3xl font-black text-white tracking-tight tabular-nums">R$ {cartTotal.toFixed(2)}</span>
                 </div>
 
                 <button
                   form="checkout-form"
                   type="submit"
                   disabled={isLoading}
-                  className="w-full bg-emerald-500 hover:bg-emerald-600 text-white p-4 rounded-2xl font-black text-lg transition-all active:scale-[0.98] shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 disabled:opacity-70"
+                  className="w-full bg-emerald-500 hover:bg-emerald-600 text-white p-3.5 rounded-lg font-black text-base transition-all duration-200 active:scale-[0.98] shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 disabled:opacity-70"
                 >
                   {isLoading ? (
                     "Processando..."

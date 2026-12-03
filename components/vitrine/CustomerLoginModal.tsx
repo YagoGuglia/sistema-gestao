@@ -34,31 +34,31 @@ export function CustomerLoginModal() {
       onClick={closeLoginModal}
     >
       <div
-        className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-gray-100 relative"
+        className="bg-white rounded-xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200/80 relative"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={closeLoginModal}
-          className="absolute top-5 right-5 p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition"
+          className="absolute top-5 right-5 p-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
           aria-label="Fechar"
         >
           <X className="w-5 h-5" />
         </button>
 
         <div className="text-center mb-6">
-          <div className="w-14 h-14 bg-gray-100 text-gray-800 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-inner">
+          <div className="w-14 h-14 bg-slate-100 text-slate-800 rounded-xl flex items-center justify-center mx-auto mb-3 border border-slate-200/70">
             <ShoppingBag className="w-7 h-7" />
           </div>
-          <h3 className="text-xl font-black text-gray-900">
+          <h3 className="text-xl font-black tracking-tight text-slate-900">
             Entre com sua conta Google
           </h3>
-          <p className="text-xs text-gray-500 mt-1 max-w-xs mx-auto">
+          <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
             Sua sacola continuará salva. Faça login rápido para finalizar seu pedido ou acompanhar seus agendamentos.
           </p>
         </div>
 
         {errorMsg && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-100 rounded-2xl flex items-center gap-2 text-xs font-semibold text-red-600">
+          <div className="mb-4 p-3 bg-red-50 border border-red-100 rounded-lg flex items-center gap-2 text-xs font-semibold text-red-600">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
@@ -68,7 +68,7 @@ export function CustomerLoginModal() {
           type="button"
           onClick={handleGoogleLogin}
           disabled={googleLoading}
-          className="w-full flex items-center justify-center gap-3 bg-white hover:bg-gray-50 text-gray-800 font-bold py-3.5 px-4 rounded-2xl border-2 border-gray-200 hover:border-gray-300 shadow-sm transition active:scale-[0.98] disabled:opacity-60 text-sm"
+          className="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-50 text-slate-800 font-bold py-3 px-4 rounded-lg border border-slate-200 hover:border-slate-300 shadow-xs transition-all duration-200 active:scale-[0.98] disabled:opacity-60 text-sm focus-visible:ring-2 focus-visible:ring-slate-400/40"
         >
           {googleLoading ? (
             <Loader2 className="w-5 h-5 animate-spin text-gray-500" />

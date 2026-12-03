@@ -2,6 +2,7 @@
 
 import { ShoppingBag, CalendarPlus, Minus, Plus } from "lucide-react";
 import { useCart } from "./CartContext";
+import { getBrandContrastColor } from "@/lib/utils";
 
 interface ProductCardProps {
   id: string;
@@ -27,6 +28,7 @@ export function ProductCard({
   onCardClick,
 }: ProductCardProps) {
   const color = brandColor || "#6D28D9";
+  const contrastColor = getBrandContrastColor(color);
   const { items, updateQuantity, removeFromCart } = useCart();
 
   // Calculate total quantity of this specific product in the cart (across any observations)
@@ -89,10 +91,10 @@ export function ProductCard({
           onCardClick?.();
         }
       }}
-      className="bg-white rounded-2xl p-3 shadow-sm border border-gray-100 flex flex-col justify-between h-full hover:shadow-md hover:border-gray-200 transition-all cursor-pointer active:scale-[0.99] text-left"
+      className="bg-white rounded-xl p-3 shadow-xs border border-slate-200/80 flex flex-col justify-between h-full hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300 transition-all duration-200 cursor-pointer active:scale-[0.99] text-left"
     >
       {/* Product Image / Placeholder */}
-      <div className="w-full aspect-square rounded-xl bg-gray-50 mb-3 flex items-center justify-center overflow-hidden relative">
+      <div className="w-full aspect-square rounded-lg bg-slate-50 mb-3 flex items-center justify-center overflow-hidden relative">
         {imageUrl ? (
           <img
             src={imageUrl}
@@ -108,20 +110,20 @@ export function ProductCard({
 
       {/* Product Details */}
       <div className="flex-1 flex flex-col">
-        <h3 className="font-bold text-gray-800 text-sm sm:text-base leading-tight mb-1 line-clamp-2">
+        <h3 className="font-bold text-slate-900 tracking-tight text-sm sm:text-base leading-tight mb-1 line-clamp-2">
           {name}
         </h3>
         {description && (
-          <p className="text-[11px] sm:text-xs text-gray-500 line-clamp-2 mb-2 flex-1">
+          <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-2 mb-2 flex-1">
             {description}
           </p>
         )}
       </div>
 
       {/* Price & Action */}
-      <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-50 h-10">
+      <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 h-10">
         <span
-          className="font-extrabold text-sm sm:text-base"
+          className="font-extrabold text-sm sm:text-base tabular-nums"
           style={{ color }}
         >
           {new Intl.NumberFormat("pt-BR", {
@@ -138,13 +140,13 @@ export function ProductCard({
               if (onCardClick) onCardClick();
               else if (onAdd) onAdd();
             }}
-            className="w-8 h-8 rounded-lg transition-colors flex items-center justify-center shadow-sm hover:brightness-110 relative"
-            style={{ backgroundColor: color, color: "#FFFFFF" }}
+            className="w-8 h-8 rounded-lg transition-all duration-200 flex items-center justify-center shadow-xs hover:brightness-110 active:scale-[0.98] relative"
+            style={{ backgroundColor: color, color: contrastColor }}
             aria-label="Agendar serviço"
             title="Agendar horário"
           >
             <CalendarPlus
-              className="w-4 h-4 text-white opacity-100 relative z-10"
+              className="w-4 h-4 opacity-100 relative z-10"
               strokeWidth={2.5}
             />
           </button>
@@ -152,13 +154,13 @@ export function ProductCard({
           <button
             type="button"
             onClick={handleIncrease}
-            className="w-8 h-8 rounded-lg transition-colors flex items-center justify-center shadow-sm text-white hover:brightness-110 active:scale-95 relative"
-            style={{ backgroundColor: color, color: "#FFFFFF" }}
+            className="w-8 h-8 rounded-lg transition-all duration-200 flex items-center justify-center shadow-xs hover:brightness-110 active:scale-[0.98] relative"
+            style={{ backgroundColor: color, color: contrastColor }}
             aria-label={`Adicionar ${name} à sacola`}
             title="Adicionar à sacola"
           >
             <Plus
-              className="w-4 h-4 text-white opacity-100 relative z-10"
+              className="w-4 h-4 opacity-100 relative z-10"
               strokeWidth={2.5}
             />
           </button>
@@ -171,14 +173,14 @@ export function ProductCard({
             <button
               type="button"
               onClick={handleDecrease}
-              className="w-7 h-full flex items-center justify-center transition-colors hover:bg-gray-50"
+              className="w-7 h-full flex items-center justify-center transition-colors hover:bg-slate-50"
               style={{ color }}
               aria-label="Diminuir quantidade"
             >
               <Minus className="w-3.5 h-3.5" strokeWidth={2.5} />
             </button>
             <span
-              className="w-6 text-center text-xs font-bold"
+              className="w-6 text-center text-xs font-bold tabular-nums"
               style={{ color }}
             >
               {totalQuantity}
@@ -186,12 +188,12 @@ export function ProductCard({
             <button
               type="button"
               onClick={handleIncrease}
-              className="w-7 h-full flex items-center justify-center transition-colors text-white hover:brightness-110 relative"
-              style={{ backgroundColor: color, color: "#FFFFFF" }}
+              className="w-7 h-full flex items-center justify-center transition-all duration-200 hover:brightness-110 active:scale-[0.98] relative"
+              style={{ backgroundColor: color, color: contrastColor }}
               aria-label="Aumentar quantidade"
             >
               <Plus
-                className="w-3.5 h-3.5 text-white opacity-100 relative z-10"
+                className="w-3.5 h-3.5 opacity-100 relative z-10"
                 strokeWidth={2.5}
               />
             </button>

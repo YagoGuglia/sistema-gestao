@@ -96,21 +96,21 @@ export function StorefrontClient({
       {/* Barra de Pesquisa Rápida */}
       {isSearchOpen && (
         <div className="sticky top-3 z-30 animate-in fade-in slide-in-from-top-2 duration-150">
-          <div className="flex items-center gap-2 bg-white/95 backdrop-blur-md border border-gray-200 rounded-2xl px-4 py-3 shadow-lg">
-            <Search className="w-4 h-4 text-gray-400 shrink-0" />
+          <div className="flex items-center gap-2 bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-xl px-4 py-3 shadow-lg focus-within:ring-2 focus-within:ring-slate-400/30">
+            <Search className="w-4 h-4 text-slate-400 shrink-0" />
             <input
               ref={searchInputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar produtos ou serviços..."
-              className="flex-1 text-sm bg-transparent outline-none text-gray-800 placeholder-gray-400 font-medium"
+              className="flex-1 text-sm bg-transparent outline-none text-slate-800 placeholder-slate-400 font-medium"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="p-1 text-gray-400 hover:text-gray-600"
+                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg transition-colors"
                 aria-label="Limpar busca"
               >
                 <X className="w-4 h-4" />
@@ -122,7 +122,7 @@ export function StorefrontClient({
                 setIsSearchOpen(false);
                 setSearchQuery("");
               }}
-              className="text-xs font-bold text-gray-500 hover:text-gray-800 px-2 py-1 rounded-lg bg-gray-100"
+              className="text-xs font-bold text-slate-600 hover:text-slate-900 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors"
             >
               Fechar
             </button>
@@ -134,7 +134,7 @@ export function StorefrontClient({
       {!normalizedQuery && (
         <section>
           {settings?.promoBannerUrl ? (
-            <div className="w-full aspect-[2/1] rounded-3xl overflow-hidden shadow-sm border border-gray-100 group bg-white flex items-center justify-center">
+            <div className="w-full aspect-[2/1] rounded-xl overflow-hidden shadow-xs border border-slate-200/80 group bg-white flex items-center justify-center">
               <img
                 src={settings.promoBannerUrl}
                 alt="Banner Promocional"
@@ -142,21 +142,21 @@ export function StorefrontClient({
               />
             </div>
           ) : (
-            <div className="w-full p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-purple-500/10 border border-orange-200/50 flex items-center justify-between gap-4 shadow-xs">
+            <div className="w-full p-4 sm:p-5 rounded-xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-purple-500/10 border border-orange-200/60 flex items-center justify-between gap-4 shadow-xs">
               <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-2xl bg-vitrinia-orange/15 text-vitrinia-orange flex items-center justify-center text-xl shrink-0">
+                <div className="w-11 h-11 rounded-lg bg-vitrinia-orange/15 text-vitrinia-orange flex items-center justify-center text-xl shrink-0">
                   🔥
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-vitrinia-orange text-white">
+                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-lg bg-vitrinia-orange text-white">
                       Ofertas & Destaques
                     </span>
-                    <span className="text-xs font-bold text-gray-800">
+                    <span className="text-xs font-bold text-slate-800">
                       Melhores opções para você
                     </span>
                   </div>
-                  <p className="text-xs text-gray-600 mt-0.5">
+                  <p className="text-xs text-slate-600 mt-0.5">
                     Toque em qualquer item para ver detalhes ou clique em + para adicionar à sacola!
                   </p>
                 </div>
@@ -169,7 +169,7 @@ export function StorefrontClient({
       {/* SEÇÃO DE PRODUTOS */}
       {(businessType === "BOTH" || businessType === "PRODUCTS") && (
         <section>
-          <h2 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+          <h2 className="text-xl font-bold tracking-tight text-slate-900 mb-4 flex items-center gap-2">
             <span className="w-8 h-8 rounded-lg bg-[var(--brand-color)]/10 text-[var(--brand-color)] flex items-center justify-center">
               🛍️
             </span>
@@ -177,7 +177,7 @@ export function StorefrontClient({
           </h2>
 
           {physicalProducts.length === 0 ? (
-            <div className="text-center text-gray-500 py-10 bg-white rounded-2xl border border-gray-100 text-sm">
+            <div className="text-center text-slate-500 py-10 bg-white rounded-xl border border-slate-200/80 text-sm">
               {normalizedQuery
                 ? `Nenhum produto encontrado para "${searchQuery}".`
                 : "Nenhum produto físico cadastrado."}
@@ -205,7 +205,7 @@ export function StorefrontClient({
       {/* SEÇÃO DE SERVIÇOS */}
       {(businessType === "BOTH" || businessType === "SERVICES") && (
         <section>
-          <h2 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+          <h2 className="text-xl font-bold tracking-tight text-slate-900 mb-4 flex items-center gap-2">
             <span className="w-8 h-8 rounded-lg bg-[var(--brand-color)]/10 text-[var(--brand-color)] flex items-center justify-center">
               ✂️
             </span>
@@ -213,7 +213,7 @@ export function StorefrontClient({
           </h2>
 
           {services.length === 0 ? (
-            <div className="text-center text-gray-500 py-10 bg-white rounded-2xl border border-gray-100 text-sm">
+            <div className="text-center text-slate-500 py-10 bg-white rounded-xl border border-slate-200/80 text-sm">
               {normalizedQuery
                 ? `Nenhum serviço encontrado para "${searchQuery}".`
                 : "Nenhum serviço cadastrado."}
@@ -241,15 +241,15 @@ export function StorefrontClient({
 
       {/* SEÇÃO DE AVALIAÇÕES */}
       {reviews && reviews.length > 0 && (
-        <section className="pt-4 border-t border-gray-200">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">
+        <section className="pt-4 border-t border-slate-200">
+          <h2 className="text-xl font-bold tracking-tight text-slate-900 mb-4">
             O que dizem nossos clientes
           </h2>
           <div className="flex gap-4 overflow-x-auto pb-4 snap-x">
             {reviews.map((review) => (
               <div
                 key={review.id}
-                className="min-w-[280px] bg-white p-5 rounded-3xl border border-gray-100 shadow-sm snap-start"
+                className="min-w-[280px] bg-white p-5 rounded-xl border border-slate-200/80 shadow-xs snap-start"
               >
                 <div className="flex items-center gap-1 mb-3">
                   {[1, 2, 3, 4, 5].map((star) => (
@@ -258,7 +258,7 @@ export function StorefrontClient({
                       className={`w-4 h-4 ${
                         star <= review.rating
                           ? "text-amber-400 fill-amber-400"
-                          : "text-gray-200"
+                          : "text-slate-200"
                       }`}
                       viewBox="0 0 20 20"
                     >
@@ -266,13 +266,13 @@ export function StorefrontClient({
                     </svg>
                   ))}
                 </div>
-                <p className="text-gray-600 text-sm italic mb-4">
+                <p className="text-slate-600 text-sm leading-relaxed mb-4">
                   "{review.comment}"
                 </p>
-                <div className="text-xs font-bold text-gray-900">
+                <div className="text-xs font-bold text-slate-900">
                   {review.user.name}
                 </div>
-                <div className="text-[10px] text-gray-400 mt-0.5">
+                <div className="text-[10px] text-slate-400 mt-0.5 tabular-nums">
                   {new Date(review.createdAt).toLocaleDateString("pt-BR")}
                 </div>
               </div>
@@ -290,7 +290,7 @@ export function StorefrontClient({
           )}
           target="_blank"
           rel="noopener noreferrer"
-          className="fixed bottom-24 right-4 z-30 bg-emerald-500 hover:bg-emerald-600 text-white p-3.5 rounded-full shadow-xl shadow-emerald-500/30 transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
+          className="fixed bottom-24 right-4 z-30 bg-emerald-500 hover:bg-emerald-600 text-white p-3.5 rounded-xl shadow-lg shadow-emerald-500/25 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] flex items-center gap-2"
           title="Falar no WhatsApp"
         >
           <MessageCircle className="w-5 h-5" />
@@ -299,7 +299,7 @@ export function StorefrontClient({
 
       {/* Toast Feedback ao Adicionar */}
       {toastMessage && (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-gray-900 text-white px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-3 text-xs font-bold animate-in fade-in slide-in-from-bottom-3 duration-200 whitespace-nowrap">
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-2xl border border-white/10 flex items-center gap-3 text-xs font-bold animate-in fade-in slide-in-from-bottom-3 duration-200 whitespace-nowrap">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
           <button
@@ -308,7 +308,7 @@ export function StorefrontClient({
               setToastMessage(null);
               openCart();
             }}
-            className="px-2.5 py-1 rounded-full text-[11px] font-black text-white"
+            className="px-2.5 py-1 rounded-lg text-[11px] font-black text-white transition-all duration-200 active:scale-[0.98]"
             style={{ backgroundColor: primaryColor }}
           >
             Ver Sacola

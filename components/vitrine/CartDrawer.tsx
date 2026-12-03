@@ -23,6 +23,7 @@ import {
   Phone,
   MessageCircle,
 } from "lucide-react";
+import { getBrandContrastColor } from "@/lib/utils";
 import { useCart } from "./CartContext";
 import { useCustomerAuth } from "./CustomerAuthContext";
 import { createStoreOrder } from "@/app/actions/checkout-actions";
@@ -284,19 +285,19 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between shrink-0">
+        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <div
-              className="w-9 h-9 rounded-xl text-white flex items-center justify-center"
-              style={{ backgroundColor: primaryColor }}
+              className="w-9 h-9 rounded-lg flex items-center justify-center shadow-xs"
+              style={{ backgroundColor: primaryColor, color: getBrandContrastColor(primaryColor) }}
             >
               <ShoppingBag className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-black text-gray-900 text-base">
+              <h2 className="font-black tracking-tight text-slate-900 text-base">
                 {confirmedOrder ? "Pedido Confirmado!" : "Sua Sacola"}
               </h2>
-              <p className="text-[11px] text-gray-500">
+              <p className="text-[11px] text-slate-500 tabular-nums">
                 {confirmedOrder
                   ? `Pedido #${confirmedOrder.orderId.slice(-6).toUpperCase()}`
                   : `${cartCount} ${cartCount === 1 ? "item" : "itens"} selecionados`}
@@ -306,7 +307,7 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
           <button
             type="button"
             onClick={handleCloseDrawer}
-            className="p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition"
+            className="p-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
             aria-label="Fechar sacola"
           >
             <X className="w-5 h-5" />
@@ -316,38 +317,38 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
         {/* Tela Pós-Compra */}
         {confirmedOrder ? (
           <div className="flex-1 overflow-y-auto p-6 flex flex-col items-center justify-center text-center space-y-5">
-            <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+            <div className="w-16 h-16 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
               <CheckCircle2 className="w-9 h-9" />
             </div>
             <div>
-              <h3 className="text-xl font-black text-gray-900">
+              <h3 className="text-xl font-black tracking-tight text-slate-900">
                 Recebemos seu pedido!
               </h3>
-              <p className="text-sm text-gray-500 mt-1">
+              <p className="text-sm text-slate-500 mt-1 tabular-nums">
                 Código{" "}
-                <span className="font-bold text-gray-800">
+                <span className="font-bold text-slate-800">
                   #{confirmedOrder.orderId.slice(-6).toUpperCase()}
                 </span>{" "}
                 • Total{" "}
-                <span className="font-bold text-gray-800">
+                <span className="font-bold text-slate-800">
                   {fmtBrl(confirmedOrder.totalAmount)}
                 </span>
               </p>
             </div>
 
             {confirmedOrder.pixPayload && (
-              <div className="w-full bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-3 text-left">
-                <div className="flex items-center gap-2 text-xs font-black text-gray-800 uppercase tracking-wider">
+              <div className="w-full bg-slate-50 border border-slate-200/80 rounded-xl p-4 space-y-3 text-left">
+                <div className="flex items-center gap-2 text-xs font-black text-slate-800 uppercase tracking-wider">
                   <QrCode className="w-4 h-4 text-emerald-600" />
                   <span>Pix Copia e Cola</span>
                 </div>
-                <p className="text-[11px] font-mono bg-white p-2.5 rounded-xl border border-gray-200 break-all text-gray-600 max-h-24 overflow-y-auto">
+                <p className="text-[11px] font-mono bg-white p-2.5 rounded-lg border border-slate-200 break-all text-slate-600 max-h-24 overflow-y-auto">
                   {confirmedOrder.pixPayload}
                 </p>
                 <button
                   type="button"
                   onClick={handleCopyPix}
-                  className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition"
+                  className="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98]"
                 >
                   {copiedPix ? (
                     <>
@@ -376,7 +377,7 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2"
+                  className="w-full py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2"
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span>Acompanhar por WhatsApp</span>
@@ -388,15 +389,15 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                   handleCloseDrawer();
                   openOrdersModal();
                 }}
-                className="w-full py-3.5 rounded-2xl text-white font-bold text-sm shadow-lg transition hover:brightness-95"
-                style={{ backgroundColor: primaryColor }}
+                className="w-full py-3 rounded-lg font-bold text-sm shadow-sm transition-all duration-200 hover:brightness-95 active:scale-[0.98]"
+                style={{ backgroundColor: primaryColor, color: getBrandContrastColor(primaryColor) }}
               >
                 Acompanhar Status do Pedido
               </button>
               <button
                 type="button"
                 onClick={handleCloseDrawer}
-                className="w-full py-3 rounded-2xl border border-gray-200 text-gray-700 font-bold text-sm hover:bg-gray-50 transition"
+                className="w-full py-3 rounded-lg border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 transition-colors"
               >
                 Voltar à Vitrine
               </button>
@@ -405,13 +406,13 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
         ) : items.length === 0 ? (
           /* Sacola Vazia */
           <div className="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-3">
-            <div className="w-16 h-16 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center">
+            <div className="w-16 h-16 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center">
               <ShoppingBag className="w-7 h-7" />
             </div>
-            <h3 className="font-bold text-gray-800 text-base">
+            <h3 className="font-bold text-slate-800 text-base">
               Sua sacola está vazia
             </h3>
-            <p className="text-xs text-gray-500 max-w-xs">
+            <p className="text-xs text-slate-500 max-w-xs">
               Explore os produtos e serviços da loja e toque em adicionar para montar seu pedido.
             </p>
           </div>
@@ -421,30 +422,30 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
             <div className="flex-1 overflow-y-auto p-5 space-y-6">
               {/* Lista de Itens */}
               <section className="space-y-2.5">
-                <h3 className="text-xs font-black text-gray-500 uppercase tracking-wider">
+                <h3 className="text-xs font-black text-slate-500 uppercase tracking-wider">
                   Itens da Sacola
                 </h3>
                 <div className="space-y-2.5">
                   {items.map((item, idx) => (
                     <div
                       key={`${item.id}-${idx}`}
-                      className="p-3 bg-gray-50 rounded-2xl border border-gray-100 flex gap-3"
+                      className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 flex gap-3"
                     >
                       {item.image ? (
                         <img
                           src={item.image}
                           alt={item.name}
-                          className="w-14 h-14 rounded-xl object-cover shrink-0 bg-white"
+                          className="w-14 h-14 rounded-lg object-cover shrink-0 bg-white border border-slate-200/60"
                         />
                       ) : (
-                        <div className="w-14 h-14 rounded-xl bg-white border border-gray-100 flex items-center justify-center shrink-0">
-                          <ShoppingBag className="w-5 h-5 text-gray-300" />
+                        <div className="w-14 h-14 rounded-lg bg-white border border-slate-200/60 flex items-center justify-center shrink-0">
+                          <ShoppingBag className="w-5 h-5 text-slate-300" />
                         </div>
                       )}
 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="font-bold text-sm text-gray-900 truncate">
+                          <p className="font-bold text-sm text-slate-900 truncate">
                             {item.name}
                           </p>
                           <button
@@ -456,7 +457,7 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                                 item.scheduledAt
                               )
                             }
-                            className="text-gray-400 hover:text-red-500 transition p-0.5"
+                            className="text-slate-400 hover:text-red-500 transition-colors p-0.5"
                             title="Remover item"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -464,7 +465,7 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                         </div>
 
                         {item.scheduledAt && (
-                          <p className="text-[11px] font-bold text-blue-600 flex items-center gap-1 mt-0.5">
+                          <p className="text-[11px] font-bold text-blue-600 flex items-center gap-1 mt-0.5 tabular-nums">
                             <Calendar className="w-3 h-3" />
                             {new Date(item.scheduledAt).toLocaleString("pt-BR", {
                               day: "2-digit",
@@ -477,20 +478,20 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                         )}
 
                         {item.observation && (
-                          <p className="text-[11px] text-gray-500 italic mt-0.5 truncate">
+                          <p className="text-[11px] text-slate-500 mt-0.5 truncate">
                             Obs: {item.observation}
                           </p>
                         )}
 
                         <div className="flex items-center justify-between mt-2">
                           <span
-                            className="text-xs font-black"
+                            className="text-xs font-black tabular-nums"
                             style={{ color: primaryColor }}
                           >
                             {fmtBrl(item.price * item.quantity)}
                           </span>
 
-                          <div className="flex items-center bg-white border border-gray-200 rounded-xl h-7 px-1">
+                          <div className="flex items-center bg-white border border-slate-200 rounded-lg h-7 px-1">
                             <button
                               type="button"
                               onClick={() =>
@@ -501,11 +502,11 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                                   item.scheduledAt
                                 )
                               }
-                              className="w-6 h-full flex items-center justify-center text-gray-600"
+                              className="w-6 h-full flex items-center justify-center text-slate-600 hover:text-slate-900"
                             >
                               <Minus className="w-3 h-3" />
                             </button>
-                            <span className="w-5 text-center text-xs font-bold text-gray-800">
+                            <span className="w-5 text-center text-xs font-bold text-slate-800 tabular-nums">
                               {item.quantity}
                             </span>
                             <button
@@ -518,7 +519,7 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                                   item.scheduledAt
                                 )
                               }
-                              className="w-6 h-full flex items-center justify-center text-gray-600"
+                              className="w-6 h-full flex items-center justify-center text-slate-600 hover:text-slate-900"
                             >
                               <Plus className="w-3 h-3" />
                             </button>
@@ -533,17 +534,17 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
               {/* Modalidade (Entrega vs Retirada) */}
               {hasPhysicalProducts && (
                 <section className="space-y-2">
-                  <h3 className="text-xs font-black text-gray-500 uppercase tracking-wider">
+                  <h3 className="text-xs font-black text-slate-500 uppercase tracking-wider">
                     Modalidade
                   </h3>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => setOrderType("RETIRADA")}
-                      className={`p-3 rounded-2xl border-2 text-xs font-bold flex items-center justify-center gap-2 transition ${
+                      className={`p-3 rounded-lg border-2 text-xs font-bold flex items-center justify-center gap-2 transition-all duration-150 ${
                         orderType === "RETIRADA"
-                          ? "bg-gray-50 text-gray-900"
-                          : "border-gray-100 text-gray-500 hover:border-gray-200"
+                          ? "bg-slate-50 text-slate-900"
+                          : "border-slate-200/80 text-slate-500 hover:border-slate-300"
                       }`}
                       style={
                         orderType === "RETIRADA"
@@ -557,10 +558,10 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                     <button
                       type="button"
                       onClick={() => setOrderType("DELIVERY")}
-                      className={`p-3 rounded-2xl border-2 text-xs font-bold flex items-center justify-center gap-2 transition ${
+                      className={`p-3 rounded-lg border-2 text-xs font-bold flex items-center justify-center gap-2 transition-all duration-150 tabular-nums ${
                         orderType === "DELIVERY"
-                          ? "bg-gray-50 text-gray-900"
-                          : "border-gray-100 text-gray-500 hover:border-gray-200"
+                          ? "bg-slate-50 text-slate-900"
+                          : "border-slate-200/80 text-slate-500 hover:border-slate-300"
                       }`}
                       style={
                         orderType === "DELIVERY"
@@ -583,7 +584,7 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
               {/* Endereço de Entrega (se Delivery) */}
               {orderType === "DELIVERY" && (
                 <section className="space-y-3">
-                  <h3 className="text-xs font-black text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
+                  <h3 className="text-xs font-black text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5" />
                     Endereço de Entrega
                   </h3>
@@ -595,10 +596,10 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                           key={addr.id}
                           type="button"
                           onClick={() => setSelectedAddressId(addr.id)}
-                          className={`w-full text-left p-3 rounded-2xl border-2 text-xs transition ${
+                          className={`w-full text-left p-3 rounded-xl border-2 text-xs transition-all ${
                             selectedAddressId === addr.id
-                              ? "bg-gray-50"
-                              : "border-gray-100 hover:border-gray-200"
+                              ? "bg-slate-50"
+                              : "border-slate-200/80 hover:border-slate-300"
                           }`}
                           style={
                             selectedAddressId === addr.id
@@ -606,8 +607,8 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                               : undefined
                           }
                         >
-                          <p className="font-bold text-gray-900">{addr.label}</p>
-                          <p className="text-gray-600 mt-0.5">
+                          <p className="font-bold text-slate-900">{addr.label}</p>
+                          <p className="text-slate-600 mt-0.5">
                             {addr.street}, {addr.number}
                             {addr.complement ? ` - ${addr.complement}` : ""} •{" "}
                             {addr.neighborhood}, {addr.city}/{addr.state}
@@ -618,10 +619,10 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                       <button
                         type="button"
                         onClick={() => setSelectedAddressId("NEW")}
-                        className={`w-full text-center py-2.5 rounded-xl border text-xs font-bold transition ${
+                        className={`w-full text-center py-2.5 rounded-lg border text-xs font-bold transition-colors ${
                           selectedAddressId === "NEW"
-                            ? "bg-gray-900 text-white border-gray-900"
-                            : "border-gray-200 text-gray-600 hover:bg-gray-50"
+                            ? "bg-slate-900 text-white border-slate-900"
+                            : "border-slate-200 text-slate-600 hover:bg-slate-50"
                         }`}
                       >
                         + Usar outro endereço
@@ -630,7 +631,7 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                   )}
 
                   {selectedAddressId === "NEW" && (
-                    <div className="space-y-2.5 bg-gray-50 p-3.5 rounded-2xl border border-gray-100">
+                    <div className="space-y-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
                       <div className="relative">
                         <input
                           type="text"
@@ -644,9 +645,9 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                               handleCepLookup(v);
                             }
                           }}
-                          className="w-full pl-3 pr-9 py-2.5 bg-white border border-gray-200 rounded-xl text-xs font-medium outline-none focus:border-gray-400"
+                          className="w-full pl-3 pr-9 py-2.5 bg-white border border-slate-200 rounded-lg text-xs font-medium outline-none focus:border-slate-400 focus-visible:ring-2 focus-visible:ring-slate-400/30"
                         />
-                        <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                        <div className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
                           {loadingCep ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
                           ) : (
@@ -663,7 +664,7 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                           onChange={(e) =>
                             setAddressForm((p) => ({ ...p, street: e.target.value }))
                           }
-                          className="col-span-2 px-3 py-2.5 bg-white border border-gray-200 rounded-xl text-xs font-medium outline-none"
+                          className="col-span-2 px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-xs font-medium outline-none focus:border-slate-400"
                         />
                         <input
                           type="text"
@@ -672,7 +673,7 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                           onChange={(e) =>
                             setAddressForm((p) => ({ ...p, number: e.target.value }))
                           }
-                          className="px-3 py-2.5 bg-white border border-gray-200 rounded-xl text-xs font-medium outline-none"
+                          className="px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-xs font-medium outline-none focus:border-slate-400"
                         />
                       </div>
 
@@ -687,7 +688,7 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                               complement: e.target.value,
                             }))
                           }
-                          className="px-3 py-2.5 bg-white border border-gray-200 rounded-xl text-xs font-medium outline-none"
+                          className="px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-xs font-medium outline-none focus:border-slate-400"
                         />
                         <input
                           type="text"
@@ -699,7 +700,7 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                               neighborhood: e.target.value,
                             }))
                           }
-                          className="px-3 py-2.5 bg-white border border-gray-200 rounded-xl text-xs font-medium outline-none"
+                          className="px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-xs font-medium outline-none focus:border-slate-400"
                         />
                       </div>
 
@@ -711,7 +712,7 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                           onChange={(e) =>
                             setAddressForm((p) => ({ ...p, city: e.target.value }))
                           }
-                          className="col-span-2 px-3 py-2.5 bg-white border border-gray-200 rounded-xl text-xs font-medium outline-none"
+                          className="col-span-2 px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-xs font-medium outline-none focus:border-slate-400"
                         />
                         <input
                           type="text"
@@ -724,17 +725,17 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                               state: e.target.value.toUpperCase(),
                             }))
                           }
-                          className="px-3 py-2.5 bg-white border border-gray-200 rounded-xl text-xs font-medium outline-none uppercase"
+                          className="px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-xs font-medium outline-none focus:border-slate-400 uppercase"
                         />
                       </div>
 
                       {isLoggedIn && (
-                        <label className="flex items-center gap-2 text-xs text-gray-600 font-medium pt-1 cursor-pointer">
+                        <label className="flex items-center gap-2 text-xs text-slate-600 font-medium pt-1 cursor-pointer">
                           <input
                             type="checkbox"
                             checked={saveAddress}
                             onChange={(e) => setSaveAddress(e.target.checked)}
-                            className="rounded border-gray-300"
+                            className="rounded border-slate-300"
                           />
                           <span>Salvar endereço no meu perfil</span>
                         </label>
@@ -747,7 +748,7 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
               {/* WhatsApp de Contato (se logado) */}
               {isLoggedIn && (
                 <section className="space-y-1.5">
-                  <label className="text-xs font-black text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
+                  <label className="text-xs font-black text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
                     <Phone className="w-3.5 h-3.5" />
                     WhatsApp para Contato
                   </label>
@@ -761,14 +762,14 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                         setCustomerPhone(formatPhoneDisplay(raw));
                       }
                     }}
-                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-gray-900 outline-none focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-900 outline-none focus:bg-white focus:border-slate-300"
                   />
                 </section>
               )}
 
               {/* Forma de Pagamento */}
               <section className="space-y-2.5">
-                <h3 className="text-xs font-black text-gray-500 uppercase tracking-wider">
+                <h3 className="text-xs font-black text-slate-500 uppercase tracking-wider">
                   Forma de Pagamento
                 </h3>
                 <div className="grid grid-cols-3 gap-2">
@@ -786,10 +787,10 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                         key={pm.id}
                         type="button"
                         onClick={() => setPaymentMethod(pm.id as any)}
-                        className={`p-2.5 rounded-2xl border-2 text-xs font-bold flex flex-col items-center gap-1 transition ${
+                        className={`p-2.5 rounded-lg border-2 text-xs font-bold flex flex-col items-center gap-1 transition-all duration-150 ${
                           active
-                            ? "bg-gray-50 text-gray-900"
-                            : "border-gray-100 text-gray-500 hover:border-gray-200"
+                            ? "bg-slate-50 text-slate-900"
+                            : "border-slate-200/80 text-slate-500 hover:border-slate-300"
                         }`}
                         style={
                           active
@@ -805,7 +806,7 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                 </div>
 
                 {paymentMethod === "PIX" && (
-                  <p className="text-[11px] text-gray-500 bg-gray-50 p-2.5 rounded-xl border border-gray-100">
+                  <p className="text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200/70">
                     {settings?.pixKey
                       ? "Ao confirmar, geraremos o código Pix Copia e Cola com o valor exato do pedido."
                       : "Pagamento via Pix combinado diretamente com a loja após a confirmação."}
@@ -818,7 +819,7 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                     placeholder="Precisa de troco para quanto? (ex: 50,00)"
                     value={changeAmount}
                     onChange={(e) => setChangeAmount(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium outline-none focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium outline-none focus:bg-white focus:border-slate-300"
                   />
                 )}
 
@@ -828,10 +829,10 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                       <button
                         type="button"
                         onClick={() => setPaymentMethod("CARD_CREDIT")}
-                        className={`flex-1 py-1.5 rounded-xl text-[11px] font-bold border ${
+                        className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold border transition-colors ${
                           paymentMethod === "CARD_CREDIT"
-                            ? "bg-gray-900 text-white border-gray-900"
-                            : "bg-white text-gray-600 border-gray-200"
+                            ? "bg-slate-900 text-white border-slate-900"
+                            : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
                         }`}
                       >
                         Crédito
@@ -839,16 +840,16 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                       <button
                         type="button"
                         onClick={() => setPaymentMethod("CARD_DEBIT")}
-                        className={`flex-1 py-1.5 rounded-xl text-[11px] font-bold border ${
+                        className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold border transition-colors ${
                           paymentMethod === "CARD_DEBIT"
-                            ? "bg-gray-900 text-white border-gray-900"
-                            : "bg-white text-gray-600 border-gray-200"
+                            ? "bg-slate-900 text-white border-slate-900"
+                            : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
                         }`}
                       >
                         Débito
                       </button>
                     </div>
-                    <p className="text-[11px] text-gray-500 bg-gray-50 p-2.5 rounded-xl border border-gray-100">
+                    <p className="text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded-lg border border-slate-200/70">
                       Pagamento presencial via maquininha na entrega ou retirada.
                     </p>
                   </div>
@@ -856,7 +857,7 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
               </section>
 
               {errorMsg && (
-                <div className="p-3 bg-red-50 border border-red-100 rounded-2xl flex items-center gap-2 text-xs font-semibold text-red-600">
+                <div className="p-3 bg-red-50 border border-red-100 rounded-lg flex items-center gap-2 text-xs font-semibold text-red-600">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{errorMsg}</span>
                 </div>
@@ -864,21 +865,21 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
             </div>
 
             {/* Rodapé Resumo & Botão Confirmar */}
-            <div className="p-5 border-t border-gray-100 bg-white space-y-3 shrink-0">
-              <div className="space-y-1 text-xs">
-                <div className="flex justify-between text-gray-500">
+            <div className="p-5 border-t border-slate-100 bg-white space-y-3 shrink-0">
+              <div className="space-y-1 text-xs tabular-nums">
+                <div className="flex justify-between text-slate-500">
                   <span>Subtotal</span>
                   <span>{fmtBrl(cartTotal)}</span>
                 </div>
                 {orderType === "DELIVERY" && (
-                  <div className="flex justify-between text-gray-500">
+                  <div className="flex justify-between text-slate-500">
                     <span>Taxa de entrega</span>
                     <span>
                       {deliveryFee > 0 ? fmtBrl(deliveryFee) : "Grátis"}
                     </span>
                   </div>
                 )}
-                <div className="flex justify-between text-base font-black text-gray-900 pt-1">
+                <div className="flex justify-between text-base font-black text-slate-900 pt-1">
                   <span>Total</span>
                   <span style={{ color: primaryColor }}>{fmtBrl(finalTotal)}</span>
                 </div>
@@ -888,8 +889,8 @@ export function CartDrawer({ slug, primaryColor, settings }: CartDrawerProps) {
                 type="button"
                 onClick={handleFinishOrder}
                 disabled={submitting}
-                className="w-full h-12 rounded-2xl text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg hover:brightness-95 active:scale-[0.98] transition disabled:opacity-60"
-                style={{ backgroundColor: primaryColor }}
+                className="w-full h-12 rounded-lg font-bold text-sm flex items-center justify-center gap-2 shadow-sm hover:brightness-95 active:scale-[0.98] transition-all duration-200 disabled:opacity-60"
+                style={{ backgroundColor: primaryColor, color: getBrandContrastColor(primaryColor) }}
               >
                 {submitting ? (
                   <>

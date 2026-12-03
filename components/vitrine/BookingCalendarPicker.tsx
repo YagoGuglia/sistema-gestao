@@ -3,11 +3,13 @@
 import { useState, useEffect, useTransition } from "react";
 import { ChevronLeft, ChevronRight, Clock, Calendar as CalendarIcon, Check, AlertCircle, Loader2 } from "lucide-react";
 import { getStoreAvailableSlots } from "@/app/actions/appointment-actions";
+import { getBrandContrastColor, resolveBrandColor } from "@/lib/utils";
 
 interface BookingCalendarPickerProps {
   slug: string;
   durationMin?: number;
   isDelivery?: boolean;
+  primaryColor?: string;
   value: string; // ISO ou "YYYY-MM-DDTHH:mm"
   onChange: (value: string) => void;
 }
@@ -23,9 +25,12 @@ export function BookingCalendarPicker({
   slug,
   durationMin = 30,
   isDelivery = false,
+  primaryColor,
   value,
   onChange,
 }: BookingCalendarPickerProps) {
+  const brandColor = resolveBrandColor(primaryColor);
+  const brandContrast = getBrandContrastColor(brandColor);
   const today = new Date();
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());
@@ -112,18 +117,21 @@ export function BookingCalendarPicker({
   };
 
   return (
-    <div className="bg-white border border-gray-100 rounded-3xl p-5 shadow-sm space-y-5">
+    <div className="bg-white border border-slate-200/80 rounded-xl p-5 shadow-xs space-y-5">
       {/* Cabeçalho */}
-      <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+      <div className="flex items-center justify-between pb-3 border-b border-slate-100">
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-2xl bg-vitrinia-purple/10 text-vitrinia-purple flex items-center justify-center font-bold">
+          <div
+            className="w-10 h-10 rounded-lg flex items-center justify-center font-bold"
+            style={{ backgroundColor: `${brandColor}1A`, color: brandColor }}
+          >
             <CalendarIcon size={20} />
           </div>
           <div>
-            <h3 className="font-bold text-gray-900 text-sm sm:text-base">
+            <h3 className="font-bold tracking-tight text-slate-900 text-sm sm:text-base">
               {isDelivery ? "Agendar Entrega / Retirada" : "Agendar Horário de Atendimento"}
             </h3>
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-slate-500 tabular-nums">
               {isDelivery ? "Escolha quando deseja receber ou retirar" : `Duração estimada: ${durationMin} min`}
             </p>
           </div>
@@ -133,7 +141,7 @@ export function BookingCalendarPicker({
           <button
             type="button"
             onClick={handleClear}
-            className="text-xs text-red-500 hover:text-red-700 font-bold transition px-2.5 py-1 rounded-lg bg-red-50"
+            className="text-xs text-red-600 hover:text-red-700 font-bold transition-colors px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100"
           >
             Limpar
           </button>
@@ -141,24 +149,24 @@ export function BookingCalendarPicker({
       </div>
 
       {/* Calendário Google-Style */}
-      <div className="bg-gray-50/70 p-4 rounded-2xl border border-gray-100">
+      <div className="bg-slate-50/70 p-4 rounded-xl border border-slate-200/70">
         {/* Navegação de Mês */}
         <div className="flex items-center justify-between mb-3">
-          <span className="font-black text-gray-800 text-sm tracking-wide">
+          <span className="font-black text-slate-800 text-sm tracking-tight tabular-nums">
             {MONTH_NAMES[currentMonth]} {currentYear}
           </span>
           <div className="flex gap-1">
             <button
               type="button"
               onClick={prevMonth}
-              className="p-1.5 rounded-xl hover:bg-white text-gray-600 transition shadow-sm border border-transparent hover:border-gray-200"
+              className="p-1.5 rounded-lg hover:bg-white text-slate-600 transition-all shadow-2xs border border-transparent hover:border-slate-200"
             >
               <ChevronLeft size={16} />
             </button>
             <button
               type="button"
               onClick={nextMonth}
-              className="p-1.5 rounded-xl hover:bg-white text-gray-600 transition shadow-sm border border-transparent hover:border-gray-200"
+              className="p-1.5 rounded-lg hover:bg-white text-slate-600 transition-all shadow-2xs border border-transparent hover:border-slate-200"
             >
               <ChevronRight size={16} />
             </button>
@@ -168,7 +176,7 @@ export function BookingCalendarPicker({
         {/* Dias da semana */}
         <div className="grid grid-cols-7 gap-1 text-center mb-1">
           {WEEK_DAYS_HEADER.map((d) => (
-            <span key={d} className="text-[11px] font-bold text-gray-400 uppercase py-1">
+            <span key={d} className="text-[11px] font-bold text-slate-400 uppercase py-1">
               {d}
             </span>
           ))}
@@ -202,19 +210,29 @@ export function BookingCalendarPicker({
                 type="button"
                 disabled={isPast}
                 onClick={() => handleSelectDay(dayNum)}
-                className={`h-9 w-full rounded-xl text-xs font-bold transition flex items-center justify-center relative ${
+                className={`h-9 w-full rounded-lg text-xs font-bold tabular-nums transition-all duration-150 flex items-center justify-center relative ${
                   isSelected
-                    ? "bg-vitrinia-purple text-white shadow-md shadow-vitrinia-purple/30 scale-105"
+                    ? "shadow-sm scale-[1.03]"
                     : isPast
-                    ? "text-gray-300 cursor-not-allowed"
+                    ? "text-slate-300 cursor-not-allowed"
                     : isToday
-                    ? "border border-vitrinia-purple text-vitrinia-purple bg-white hover:bg-vitrinia-purple/10"
-                    : "text-gray-700 hover:bg-white hover:shadow-xs"
+                    ? "border bg-white"
+                    : "text-slate-700 hover:bg-white hover:shadow-xs"
                 }`}
+                style={
+                  isSelected
+                    ? { backgroundColor: brandColor, color: brandContrast }
+                    : isToday && !isPast
+                    ? { borderColor: brandColor, color: brandColor }
+                    : undefined
+                }
               >
                 {dayNum}
                 {isToday && !isSelected && (
-                  <span className="w-1 h-1 rounded-full bg-vitrinia-purple absolute bottom-1" />
+                  <span
+                    className="w-1 h-1 rounded-full absolute bottom-1"
+                    style={{ backgroundColor: brandColor }}
+                  />
                 )}
               </button>
             );
@@ -226,12 +244,12 @@ export function BookingCalendarPicker({
       {selectedDate ? (
         <div className="space-y-3 pt-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-gray-700 flex items-center gap-1.5">
-              <Clock size={14} className="text-vitrinia-purple" />
+            <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <Clock size={14} style={{ color: brandColor }} />
               Horários Livres para {new Date(selectedDate + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "long" })}:
             </span>
             {isPending && (
-              <span className="text-[11px] text-gray-400 flex items-center gap-1">
+              <span className="text-[11px] text-slate-400 flex items-center gap-1">
                 <Loader2 size={12} className="animate-spin" /> Verificando vagas...
               </span>
             )}
@@ -240,16 +258,16 @@ export function BookingCalendarPicker({
           {isPending ? (
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
               {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="h-10 bg-gray-100 rounded-xl animate-pulse" />
+                <div key={i} className="h-10 bg-slate-100 rounded-lg animate-pulse" />
               ))}
             </div>
           ) : !isDayAllowed ? (
-            <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-2.5 text-amber-800 text-xs">
+            <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-2.5 text-amber-800 text-xs">
               <AlertCircle size={16} className="shrink-0 mt-0.5" />
               <p>{unavailableReason || "Não realizamos atendimentos neste dia da semana."}</p>
             </div>
           ) : availableSlots.length === 0 ? (
-            <div className="p-4 bg-red-50 border border-red-100 rounded-2xl flex items-start gap-2.5 text-red-700 text-xs">
+            <div className="p-4 bg-red-50 border border-red-100 rounded-xl flex items-start gap-2.5 text-red-700 text-xs">
               <AlertCircle size={16} className="shrink-0 mt-0.5" />
               <p>Nenhum horário disponível para esta data. Todos os horários foram preenchidos ou estão fora de atendimento.</p>
             </div>
@@ -262,11 +280,20 @@ export function BookingCalendarPicker({
                     key={time}
                     type="button"
                     onClick={() => handleSelectTime(time)}
-                    className={`py-2.5 px-3 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 border ${
+                    className={`py-2.5 px-3 rounded-lg text-xs font-black tabular-nums transition-all duration-150 active:scale-[0.98] flex items-center justify-center gap-1.5 border ${
                       isTimeSelected
-                        ? "bg-vitrinia-green text-white border-vitrinia-green shadow-md shadow-vitrinia-green/30 scale-105"
-                        : "bg-white text-gray-800 border-gray-200 hover:border-vitrinia-purple hover:bg-vitrinia-purple/5"
+                        ? "shadow-sm"
+                        : "bg-white text-slate-800 border-slate-200 hover:border-slate-300 hover:bg-slate-50"
                     }`}
+                    style={
+                      isTimeSelected
+                        ? {
+                            backgroundColor: brandColor,
+                            borderColor: brandColor,
+                            color: brandContrast,
+                          }
+                        : undefined
+                    }
                   >
                     {isTimeSelected && <Check size={12} />}
                     {time}
@@ -277,21 +304,21 @@ export function BookingCalendarPicker({
           )}
 
           {value && (
-            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-between text-emerald-800 text-xs mt-2 animate-in fade-in">
+            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between text-emerald-800 text-xs mt-2 animate-in fade-in">
               <div className="flex items-center gap-2">
                 <Check size={16} className="text-emerald-600 font-bold" />
-                <span>
+                <span className="tabular-nums">
                   Horário reservado: <strong>{new Date(value).toLocaleDateString("pt-BR")} às {selectedTime}</strong>
                 </span>
               </div>
-              <span className="text-[10px] bg-emerald-200/70 text-emerald-900 font-bold px-2 py-0.5 rounded-full">
+              <span className="text-[10px] bg-emerald-200/70 text-emerald-900 font-bold px-2 py-0.5 rounded-lg">
                 Bloqueado para você
               </span>
             </div>
           )}
         </div>
       ) : (
-        <p className="text-xs text-gray-400 italic text-center py-2">
+        <p className="text-xs text-slate-400 text-center py-2">
           Toque em uma data no calendário acima para visualizar os horários vagos.
         </p>
       )}
