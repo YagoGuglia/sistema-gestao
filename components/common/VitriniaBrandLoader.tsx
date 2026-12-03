@@ -23,20 +23,20 @@ export function VitriniaBrandLoader({
     >
       <div className="relative w-16 h-16 animate-vitrinia-pulse select-none">
         <Image
-          src="/logos/Vitrinia tema claro.webp"
+          src="/logos/Vitrinia tema claro.png"
           alt="Vitrinia"
           width={64}
           height={64}
           priority
-          className="absolute inset-0 w-16 h-16 object-contain rounded-xl animate-vitrinia-fade-light"
+          className="absolute inset-0 w-16 h-16 object-contain animate-vitrinia-fade-light"
         />
         <Image
-          src="/logos/Vitrinia tema escuro.webp"
+          src="/logos/Vitrinia tema escuro.png"
           alt="Vitrinia"
           width={64}
           height={64}
           priority
-          className="absolute inset-0 w-16 h-16 object-contain rounded-xl animate-vitrinia-fade-dark"
+          className="absolute inset-0 w-16 h-16 object-contain animate-vitrinia-fade-dark"
         />
       </div>
     </div>

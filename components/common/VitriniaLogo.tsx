@@ -35,26 +35,26 @@ export function VitriniaLogo({
       >
         {forceVariant !== "dark" && (
           <Image
-            src="/logos/Vitrinia tema claro.webp"
+            src="/logos/Vitrinia tema claro.png"
             alt="Vitrinia"
             width={px}
             height={px}
             priority={priority}
             className={cn(
-              "object-contain mix-blend-multiply",
+              "object-contain",
               forceVariant === "light" ? "block" : "block dark:hidden"
             )}
           />
         )}
         {forceVariant !== "light" && (
           <Image
-            src="/logos/Vitrinia tema escuro.webp"
+            src="/logos/Vitrinia tema escuro.png"
             alt="Vitrinia"
             width={px}
             height={px}
             priority={priority}
             className={cn(
-              "object-contain mix-blend-screen",
+              "object-contain",
               forceVariant === "dark" ? "block" : "hidden dark:block"
             )}
           />
